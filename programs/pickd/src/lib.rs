@@ -18,4 +18,13 @@ pub mod pickd {
     pub fn init_pickd(ctx: Context<InitPickd>) -> Result<()> {
         instructions::init_pickd::handler(ctx)
     }
+
+    pub fn update_apps(
+        ctx: Context<UpdateApps>,
+        add: Vec<App>,
+        remove: Vec<Pubkey>,
+        done: bool,
+    ) -> Result<()> {
+        instructions::update_apps::handler(ctx, add, remove, done)
+    }
 }

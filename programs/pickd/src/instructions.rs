@@ -1,5 +1,11 @@
+pub mod accept_authority;
+pub mod cancel_authority_transfer;
 pub mod init_pickd;
+pub mod propose_authority;
 pub mod update_apps;
 
+pub use accept_authority::*;
+pub use cancel_authority_transfer::*;
 pub use init_pickd::*;
+pub use propose_authority::*;
 pub use update_apps::*;

@@ -12,4 +12,8 @@ pub enum PickdError {
     DuplicateApp,
     #[msg("App list exceeds MAX_APPS")]
     AppListFull,
+    #[msg("Invalid authority")]
+    InvalidAuthority,
+    #[msg("No pending authority")]
+    NoPendingAuthority,
 }
