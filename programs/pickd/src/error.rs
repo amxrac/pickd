@@ -42,4 +42,14 @@ pub enum PickdError {
     InvalidPreset,
     #[msg("Round is not open for joining")]
     RoundNotOpen,
+    #[msg("Lock time not reached")]
+    LockTimeNotReached,
+    #[msg("Round locked out of order")]
+    RoundOutOfOrder,
+    #[msg("Round already delegated")]
+    AlreadyDelegated,
+    #[msg("Round is not locked")]
+    RoundNotLocked,
+    #[msg("Start deadline passed")]
+    StartDeadlinePassed,
 }

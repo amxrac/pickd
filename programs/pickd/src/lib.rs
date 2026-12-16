@@ -50,4 +50,12 @@ pub mod pickd {
     pub fn open_round(ctx: Context<OpenRound>, series: u8, id: u64) -> Result<()> {
         instructions::open_round::handler(ctx, series, id)
     }
+
+    pub fn lock_round(ctx: Context<LockRound>, series: u8, id: u64) -> Result<()> {
+        instructions::lock_round::handler(ctx, series, id)
+    }
+
+    pub fn delegate_round(ctx: Context<DelegateRound>, series: u8, id: u64) -> Result<()> {
+        instructions::delegate_round::handler(ctx, series, id)
+    }
 }

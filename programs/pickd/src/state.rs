@@ -95,6 +95,7 @@ pub enum RoundStatus {
     Ended,
     Settled,
     Refundable,
+    Delegated,
 }
 
 pub fn pick_score_bps(app: &RoundApp, boosted: bool) -> i64 {
@@ -111,4 +112,8 @@ pub fn pick_score_bps(app: &RoundApp, boosted: bool) -> i64 {
     } else {
         capped
     }
+}
+
+pub fn start_deadline(lock_ts: i64, series: u8) -> i64 {
+    lock_ts + START_GRACES[series as usize]
 }
