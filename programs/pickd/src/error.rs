@@ -16,4 +16,8 @@ pub enum PickdError {
     InvalidAuthority,
     #[msg("No pending authority")]
     NoPendingAuthority,
+    #[msg("Invalid keeper pubkey")]
+    InvalidKeeper,
+    #[msg("Same keeper pubkey")]
+    SameKeeper,
 }

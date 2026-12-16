@@ -47,9 +47,10 @@ pub struct InitPickd<'info> {
 }
 
 impl<'info> InitPickd<'info> {
-    pub fn init_pickd(&mut self, bumps: &InitPickdBumps) -> Result<()> {
+    pub fn init_pickd(&mut self, keeper: Pubkey, bumps: &InitPickdBumps) -> Result<()> {
         self.pickd_account.set_inner(PickdAccount {
             authority: self.authority.key(),
+            keeper,
             usdc_mint: self.usdc_mint.key(),
             series: from_fn(|_| Series {
                 next_round_id: 1,
@@ -66,7 +67,7 @@ impl<'info> InitPickd<'info> {
     }
 }
 
-pub fn handler(ctx: Context<InitPickd>) -> Result<()> {
-    ctx.accounts.init_pickd(&ctx.bumps)?;
+pub fn handler(ctx: Context<InitPickd>, keeper: Pubkey) -> Result<()> {
+    ctx.accounts.init_pickd(keeper, &ctx.bumps)?;
     Ok(())
 }

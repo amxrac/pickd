@@ -5,6 +5,7 @@ use anchor_lang::prelude::*;
 #[derive(InitSpace)]
 pub struct PickdAccount {
     pub authority: Pubkey,
+    pub keeper: Pubkey,
     pub usdc_mint: Pubkey,
     pub series: [Series; SERIES_COUNT],
     #[max_len(MAX_APPS)]

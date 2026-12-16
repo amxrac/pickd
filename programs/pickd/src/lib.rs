@@ -15,8 +15,8 @@ declare_id!("C8Vv2PrJ5gv9bTJHPtFpBSmGhhHeCgQCTj5ZH4Z6zCqm");
 pub mod pickd {
     use super::*;
 
-    pub fn init_pickd(ctx: Context<InitPickd>) -> Result<()> {
-        instructions::init_pickd::handler(ctx)
+    pub fn init_pickd(ctx: Context<InitPickd>, keeper: Pubkey) -> Result<()> {
+        instructions::init_pickd::handler(ctx, keeper)
     }
 
     pub fn update_apps(
@@ -26,5 +26,24 @@ pub mod pickd {
         done: bool,
     ) -> Result<()> {
         instructions::update_apps::handler(ctx, add, remove, done)
+    }
+
+    pub fn propose_authority(
+        ctx: Context<ProposeAuthority>,
+        pending_authority: Pubkey,
+    ) -> Result<()> {
+        instructions::propose_authority::handler(ctx, pending_authority)
+    }
+
+    pub fn accept_authority(ctx: Context<AcceptAuthority>) -> Result<()> {
+        instructions::accept_authority::handler(ctx)
+    }
+
+    pub fn cancel_authority_transfer(ctx: Context<CancelAuthorityTransfer>) -> Result<()> {
+        instructions::cancel_authority_transfer::handler(ctx)
+    }
+
+    pub fn set_keeper(ctx: Context<SetKeeper>, keeper: Pubkey) -> Result<()> {
+        instructions::set_keeper::handler(ctx, keeper)
     }
 }
