@@ -48,6 +48,7 @@ pub struct InitPickd<'info> {
 
 impl<'info> InitPickd<'info> {
     pub fn init_pickd(&mut self, keeper: Pubkey, bumps: &InitPickdBumps) -> Result<()> {
+        require!(keeper != Pubkey::default(), PickdError::InvalidKeeper);
         self.pickd_account.set_inner(PickdAccount {
             authority: self.authority.key(),
             keeper,

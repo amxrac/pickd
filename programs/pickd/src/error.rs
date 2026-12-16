@@ -20,4 +20,26 @@ pub enum PickdError {
     InvalidKeeper,
     #[msg("Same keeper pubkey")]
     SameKeeper,
+    #[msg("Picks exceed budget")]
+    OverBudget,
+    #[msg("Arithmetic overflow")]
+    MathOverflow,
+    #[msg("Picks must be distinct")]
+    DuplicatePick,
+    #[msg("Pick is not in the round's app list")]
+    InvalidPick,
+    #[msg("Invalid series")]
+    InvalidSeries,
+    #[msg("App list is being edited")]
+    EditingInProgress,
+    #[msg("At least 3 apps required")]
+    NotEnoughApps,
+    #[msg("Round id does not match next_round_id")]
+    InvalidRoundId,
+    #[msg("Previous round not locked")]
+    PreviousRoundNotLocked,
+    #[msg("Invalid fee preset")]
+    InvalidPreset,
+    #[msg("Round is not open for joining")]
+    RoundNotOpen,
 }

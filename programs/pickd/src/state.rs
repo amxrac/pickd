@@ -1,4 +1,4 @@
-use crate::constants::*;
+use crate::{constants::*, error::*};
 use anchor_lang::prelude::*;
 
 #[account]
@@ -33,4 +33,82 @@ pub struct Series {
     pub last_locked_round_id: u64,
     #[max_len(MAX_APPS)]
     pub last_counts: Vec<AppCount>,
+}
+
+#[account]
+#[derive(InitSpace)]
+pub struct RoundAccount {
+    pub keeper: Pubkey,
+    pub series: u8,
+    pub id: u64,
+    pub lock_ts: i64,
+    pub end_ts: i64,
+    pub started_ts: i64,
+    #[max_len(MAX_APPS)]
+    pub apps: Vec<RoundApp>,
+    pub boosted: Option<u8>,
+    pub status: RoundStatus,
+    pub open_table: [u32; LEAGUE_COUNT],
+    pub bump: u8,
+}
+
+impl RoundAccount {
+    pub fn validate_picks(&self, picks: &[u8; PICKS_PER_ENTRY]) -> Result<()> {
+        let mut cost: u16 = 0;
+        for (i, &p) in picks.iter().enumerate() {
+            require!((p as usize) < self.apps.len(), PickdError::InvalidPick);
+            require!(!picks[..i].contains(&p), PickdError::DuplicatePick);
+            cost = cost
+                .checked_add(self.apps[p as usize].cost as u16)
+                .ok_or(PickdError::MathOverflow)?;
+        }
+        require!(cost <= BUDGET, PickdError::OverBudget);
+
+        Ok(())
+    }
+
+    pub fn entry_score(&self, picks: &[u8; PICKS_PER_ENTRY]) -> i64 {
+        picks
+            .iter()
+            .map(|&p| pick_score_bps(&self.apps[p as usize], self.boosted == Some(p)))
+            .sum()
+    }
+}
+
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, InitSpace)]
+pub struct RoundApp {
+    pub mint: Pubkey,
+    pub feed: Pubkey,
+    pub cost: u8,
+    pub picks: u32,
+    pub start_price: i64,
+    pub last_price: i64,
+    pub last_price_ts: i64,
+    pub end_price: i64,
+}
+
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, PartialEq, Debug, Eq, InitSpace)]
+pub enum RoundStatus {
+    Open,
+    Locked,
+    Live,
+    Ended,
+    Settled,
+    Refundable,
+}
+
+pub fn pick_score_bps(app: &RoundApp, boosted: bool) -> i64 {
+    if app.start_price <= 0 {
+        return 0;
+    }
+
+    let start = app.start_price as i128;
+    let change = (app.end_price as i128 - start) * BPS / start;
+    let capped = change.clamp(-MAX_RETURN_BPS, MAX_RETURN_BPS) as i64;
+
+    if boosted && capped > 0 {
+        capped * 2
+    } else {
+        capped
+    }
 }

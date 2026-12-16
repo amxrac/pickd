@@ -46,4 +46,8 @@ pub mod pickd {
     pub fn set_keeper(ctx: Context<SetKeeper>, keeper: Pubkey) -> Result<()> {
         instructions::set_keeper::handler(ctx, keeper)
     }
+
+    pub fn open_round(ctx: Context<OpenRound>, series: u8, id: u64) -> Result<()> {
+        instructions::open_round::handler(ctx, series, id)
+    }
 }
