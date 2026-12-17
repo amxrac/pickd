@@ -4,6 +4,7 @@ pub mod instructions;
 pub mod state;
 
 use anchor_lang::prelude::*;
+use ephemeral_rollups_sdk::anchor::ephemeral;
 
 pub use constants::*;
 pub use instructions::*;
@@ -11,6 +12,7 @@ pub use state::*;
 
 declare_id!("C8Vv2PrJ5gv9bTJHPtFpBSmGhhHeCgQCTj5ZH4Z6zCqm");
 
+#[ephemeral]
 #[program]
 pub mod pickd {
     use super::*;
@@ -57,5 +59,17 @@ pub mod pickd {
 
     pub fn delegate_round(ctx: Context<DelegateRound>, series: u8, id: u64) -> Result<()> {
         instructions::delegate_round::handler(ctx, series, id)
+    }
+
+    pub fn start_round<'info>(
+        ctx: Context<'info, StartRound<'info>>,
+        series: u8,
+        id: u64,
+    ) -> Result<()> {
+        instructions::start_round::handler(ctx, series, id)
+    }
+
+    pub fn boost_callback(ctx: Context<BoostCallback>, randomness: [u8; 32]) -> Result<()> {
+        instructions::boost_callback::handler(ctx, randomness)
     }
 }

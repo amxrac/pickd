@@ -1,5 +1,6 @@
 use crate::{constants::*, error::*};
 use anchor_lang::prelude::*;
+use pyth_solana_receiver_sdk::price_update::PriceUpdateV2;
 
 #[account]
 #[derive(InitSpace)]
@@ -116,4 +117,24 @@ pub fn pick_score_bps(app: &RoundApp, boosted: bool) -> i64 {
 
 pub fn start_deadline(lock_ts: i64, series: u8) -> i64 {
     lock_ts + START_GRACES[series as usize]
+}
+
+pub fn read_feed_price(feed: &AccountInfo, expected: &Pubkey) -> Result<(i64, i64)> {
+    require_keys_eq!(feed.key(), *expected, PickdError::InvalidFeed);
+    require_keys_eq!(
+        *feed.owner,
+        PRICE_ORACLE_PROGRAM_ID,
+        PickdError::InvalidFeed
+    );
+
+    let data = feed.try_borrow_data()?;
+    let update = PriceUpdateV2::try_deserialize_unchecked(&mut data.as_ref())?;
+    let price = update.get_price_no_older_than(
+        &Clock::get()?,
+        MAX_PRICE_AGE_SECONDS,
+        &expected.to_bytes(),
+    )?;
+    require!(price.price > 0, PickdError::InvalidPrice);
+
+    Ok((price.price, price.publish_time))
 }

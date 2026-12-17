@@ -52,4 +52,10 @@ pub enum PickdError {
     RoundNotLocked,
     #[msg("Start deadline passed")]
     StartDeadlinePassed,
+    #[msg("Invalid price")]
+    InvalidPrice,
+    #[msg("Invalid price feed")]
+    InvalidFeed,
+    #[msg("Feed accounts do not match the round's apps")]
+    FeedCountMismatch,
 }
