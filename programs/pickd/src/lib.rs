@@ -72,4 +72,12 @@ pub mod pickd {
     pub fn boost_callback(ctx: Context<BoostCallback>, randomness: [u8; 32]) -> Result<()> {
         instructions::boost_callback::handler(ctx, randomness)
     }
+
+    pub fn update_prices<'info>(
+        ctx: Context<'info, UpdatePrices<'info>>,
+        _series: u8,
+        _id: u64,
+    ) -> Result<()> {
+        instructions::update_prices::handler(ctx, _series, _id)
+    }
 }

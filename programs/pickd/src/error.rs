@@ -58,4 +58,6 @@ pub enum PickdError {
     InvalidFeed,
     #[msg("Feed accounts do not match the round's apps")]
     FeedCountMismatch,
+    #[msg("Price is stale")]
+    StalePrice,
 }

@@ -9,6 +9,7 @@ pub mod propose_authority;
 pub mod set_keeper;
 pub mod start_round;
 pub mod update_apps;
+pub mod update_prices;
 
 pub use accept_authority::*;
 pub use boost_callback::*;
@@ -21,3 +22,4 @@ pub use propose_authority::*;
 pub use set_keeper::*;
 pub use start_round::*;
 pub use update_apps::*;
+pub use update_prices::*;

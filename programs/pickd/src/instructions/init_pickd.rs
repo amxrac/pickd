@@ -2,7 +2,7 @@ use crate::{constants::*, error::*, program::Pickd, state::*};
 use anchor_lang::prelude::*;
 use anchor_spl::{
     associated_token::AssociatedToken,
-    token_interface::{Mint, TokenAccount, TokenInterface},
+    token_interface::{Mint, TokenInterface},
 };
 use std::array::from_fn;
 
@@ -25,15 +25,6 @@ pub struct InitPickd<'info> {
         mint::decimals = 6,
     )]
     pub usdc_mint: InterfaceAccount<'info, Mint>,
-
-    #[account(
-        init,
-        payer = authority,
-        associated_token::mint = usdc_mint,
-        associated_token::authority = pickd_account,
-        associated_token::token_program = token_program,
-    )]
-    pub vault: InterfaceAccount<'info, TokenAccount>,
 
     #[account(constraint = program.programdata_address()? == Some(program_data.key()) @ PickdError::InvalidProgramData)]
     pub program: Program<'info, Pickd>,
