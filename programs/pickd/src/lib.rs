@@ -80,4 +80,12 @@ pub mod pickd {
     ) -> Result<()> {
         instructions::update_prices::handler(ctx, _series, _id)
     }
+
+    pub fn schedule_ticks<'info>(
+        ctx: Context<'info, ScheduleTicks<'info>>,
+        series: u8,
+        id: u64,
+    ) -> Result<()> {
+        instructions::schedule_ticks::handler(ctx, series, id)
+    }
 }

@@ -29,7 +29,6 @@ impl<'info> UpdatePrices<'info> {
         for (app, feed) in round.apps.iter_mut().zip(feeds.iter()) {
             require_keys_eq!(feed.key(), app.feed, PickdError::InvalidFeed);
             if let Ok((price, publish_ts)) = read_feed_price(feed, &app.feed) {
-                require!(publish_ts > app.last_price_ts, PickdError::StalePrice);
                 app.last_price = price;
                 app.last_price_ts = publish_ts;
             }

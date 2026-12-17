@@ -60,4 +60,8 @@ pub enum PickdError {
     FeedCountMismatch,
     #[msg("Price is stale")]
     StalePrice,
+    #[msg("Round is not live")]
+    RoundNotLive,
+    #[msg("Round has ended")]
+    RoundEnded,
 }
