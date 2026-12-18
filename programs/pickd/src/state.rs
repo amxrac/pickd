@@ -50,6 +50,7 @@ pub struct RoundAccount {
     pub boosted: Option<u8>,
     pub status: RoundStatus,
     pub open_table: [u32; LEAGUE_COUNT],
+    pub playable_tables: u32,
     pub bump: u8,
 }
 
@@ -95,8 +96,50 @@ pub enum RoundStatus {
     Live,
     Ended,
     Settled,
-    Refundable,
+    Refunding,
     Delegated,
+    Aborted,
+}
+
+#[account]
+#[derive(InitSpace)]
+pub struct TableAccount {
+    pub round: Pubkey,
+    pub preset: u8,
+    pub index: u32,
+    #[max_len(MAX_SEATS)]
+    pub players: Vec<Pubkey>,
+    pub names: [[u8; MAX_NAME_LEN]; MAX_SEATS],
+    pub pot: u64,
+    pub settled: bool,
+    pub winners: u8,
+    pub winner_count: u8,
+    pub scores: [i64; MAX_SEATS],
+    pub bump: u8,
+}
+
+#[account]
+#[derive(InitSpace)]
+pub struct EntryAccount {
+    pub round: Pubkey,
+    pub table: Pubkey,
+    pub player: Pubkey,
+    pub preset: u8,
+    pub picks: [u8; PICKS_PER_ENTRY],
+    pub claimed: bool,
+    pub bump: u8,
+}
+
+#[account]
+#[derive(InitSpace)]
+pub struct PlayerStatsAccount {
+    pub player: Pubkey,
+    pub league: u8,
+    pub played: u32,
+    pub wins: u32,
+    pub total_won: u64,
+    pub fees_paid: u64,
+    pub bump: u8,
 }
 
 pub fn pick_score_bps(app: &RoundApp, boosted: bool) -> i64 {

@@ -64,4 +64,10 @@ pub enum PickdError {
     RoundNotLive,
     #[msg("Round has ended")]
     RoundEnded,
+    #[msg("Table index is not the open table")]
+    StaleTable,
+    #[msg("Table is full")]
+    TableFull,
+    #[msg("Name too long")]
+    NameTooLong,
 }

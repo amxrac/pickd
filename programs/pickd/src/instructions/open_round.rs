@@ -67,6 +67,7 @@ impl<'info> OpenRound<'info> {
             boosted: None,
             status: RoundStatus::Open,
             open_table: [0; LEAGUE_COUNT],
+            playable_tables: 0,
             bump: bumps.round_account,
         });
 

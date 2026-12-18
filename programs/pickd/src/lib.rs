@@ -88,4 +88,16 @@ pub mod pickd {
     ) -> Result<()> {
         instructions::schedule_ticks::handler(ctx, series, id)
     }
+
+    pub fn join_table(
+        ctx: Context<JoinTable>,
+        _series: u8,
+        _id: u64,
+        preset: u8,
+        table_index: u32,
+        picks: [u8; PICKS_PER_ENTRY],
+        name: String,
+    ) -> Result<()> {
+        instructions::join_table::handler(ctx, _series, _id, preset, table_index, picks, name)
+    }
 }
