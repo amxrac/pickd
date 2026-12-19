@@ -16,13 +16,14 @@
 		{
 			"binding": "DB",
 			"database_name": "pickd",
-			"database_id": "db id",
+			"database_id": "9ed3dae9-cb04-45fa-8758-e79bc812ab73",
 			"migrations_dir": "migrations"
 		}
 	],
 	"vars": {
 		"ER_RPC_URL": "https://devnet-eu.magicblock.app",
 		"DRY_RUN": "true",
+		"ALLOWED_ORIGINS": "http://localhost:5173"
 	}
 	/**
 	 * Smart Placement

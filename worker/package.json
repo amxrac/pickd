@@ -17,6 +17,7 @@
     "wrangler": "^4.176.0"
   },
   "dependencies": {
-    "@solana/kit": "^8.7.0"
+    "@solana/kit": "^8.7.0",
+    "hono": "^5.0.3"
   }
 }
