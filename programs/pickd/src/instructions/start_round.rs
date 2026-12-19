@@ -49,8 +49,8 @@ impl<'info> StartRound<'info> {
 
         let round = &mut self.round_account;
         require!(
-            round.status == RoundStatus::Locked,
-            PickdError::RoundNotLocked
+            round.status == RoundStatus::Delegated,
+            PickdError::RoundNotDelegated
         );
         require!(
             now < start_deadline(round.lock_ts, round.series),
@@ -62,10 +62,18 @@ impl<'info> StartRound<'info> {
         );
 
         for (app, feed) in round.apps.iter_mut().zip(feeds.iter()) {
-            let (price, publish_ts) = read_feed_price(feed, &app.feed)?;
-            app.start_price = price;
-            app.last_price = price;
-            app.last_price_ts = publish_ts;
+            require_keys_eq!(feed.key(), app.feed, PickdError::InvalidFeed);
+
+            match read_feed_price(feed, &app.feed) {
+                Ok((price, publish_ts)) => {
+                    app.start_price = price;
+                    app.last_price = price;
+                    app.last_price_ts = publish_ts;
+                }
+                Err(_) => {
+                    app.start_price = 0;
+                }
+            }
         }
 
         round.started_ts = now;

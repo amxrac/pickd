@@ -161,6 +161,11 @@ impl<'info> JoinTable<'info> {
             stats.league = preset;
             stats.bump = bumps.player_stats;
         }
+
+        stats.played = stats
+            .played
+            .checked_add(1)
+            .ok_or(PickdError::MathOverflow)?;
         stats.fees_paid = stats
             .fees_paid
             .checked_add(fee)

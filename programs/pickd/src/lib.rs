@@ -130,4 +130,16 @@ pub mod pickd {
     ) -> Result<()> {
         instructions::settle_table::handler(ctx, _series, _id, _preset, _table_index)
     }
+
+    pub fn claim(ctx: Context<Claim>, _series: u8, _id: u64, _preset: u8) -> Result<()> {
+        instructions::claim::handler(ctx, _series, _id, _preset)
+    }
+
+    pub fn refund(ctx: Context<Refund>, _series: u8, _id: u64, _preset: u8) -> Result<()> {
+        instructions::refund::handler(ctx, _series, _id, _preset)
+    }
+
+    pub fn abort_round(ctx: Context<AbortRound>, _series: u8, _id: u64) -> Result<()> {
+        instructions::abort_round::handler(ctx, _series, _id)
+    }
 }

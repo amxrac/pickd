@@ -74,6 +74,8 @@ pub enum PickdError {
     RoundNotEnded,
     #[msg("Round has not ended")]
     RoundNotFinalized,
+    #[msg("Round not delegated")]
+    RoundNotDelegated,
     #[msg("Table already settled")]
     TableAlreadySettled,
     #[msg("Table needs at least 2 players to settle")]
@@ -82,4 +84,14 @@ pub enum PickdError {
     EntryCountMismatch,
     #[msg("Entry does not belong to this table or seat")]
     EntryMismatch,
+    #[msg("Table not settled")]
+    TableNotSettled,
+    #[msg("Entry did not win")]
+    NotAWinner,
+    #[msg("Entry is not eligible for a refund")]
+    EntryNotRefundable,
+    #[msg("Already claimed or refunded")]
+    AlreadyClaimed,
+    #[msg("Start deadline not reached")]
+    StartDeadlineNotReached,
 }

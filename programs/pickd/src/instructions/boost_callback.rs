@@ -18,11 +18,15 @@ pub struct BoostCallback<'info> {
 impl<'info> BoostCallback<'info> {
     pub fn boost_callback(&mut self, randomness: [u8; 32]) -> Result<()> {
         let round = &mut self.round_account;
+        let now = Clock::get()?.unix_timestamp;
 
-        if round.boosted.is_some() || round.status != RoundStatus::Live || round.apps.is_empty() {
+        if round.boosted.is_some()
+            || round.status != RoundStatus::Live
+            || round.apps.is_empty()
+            || now >= round.end_ts
+        {
             return Ok(());
         }
-        // handle case for no callback
 
         let max = (round.apps.len() - 1) as u8;
         let idx = vrf::rnd::random_u8_with_range(&randomness, 0, max);

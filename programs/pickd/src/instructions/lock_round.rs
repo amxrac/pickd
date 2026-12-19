@@ -59,7 +59,7 @@ impl<'info> LockRound<'info> {
         self.round_account.status = if empty {
             RoundStatus::Settled
         } else if self.round_account.playable_tables == 0 {
-            RoundStatus::Refunding
+            RoundStatus::Refundable
         } else {
             RoundStatus::Locked
         };

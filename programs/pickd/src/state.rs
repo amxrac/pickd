@@ -96,7 +96,7 @@ pub enum RoundStatus {
     Live,
     Ended,
     Settled,
-    Refunding,
+    Refundable,
     Delegated,
     Aborted,
 }
