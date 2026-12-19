@@ -70,4 +70,16 @@ pub enum PickdError {
     TableFull,
     #[msg("Name too long")]
     NameTooLong,
+    #[msg("End time not reached")]
+    RoundNotEnded,
+    #[msg("Round has not ended")]
+    RoundNotFinalized,
+    #[msg("Table already settled")]
+    TableAlreadySettled,
+    #[msg("Table needs at least 2 players to settle")]
+    TableNotSettleable,
+    #[msg("Entry accounts do not match the table's players")]
+    EntryCountMismatch,
+    #[msg("Entry does not belong to this table or seat")]
+    EntryMismatch,
 }

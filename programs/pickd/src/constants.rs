@@ -16,6 +16,7 @@ pub const TIER_PERCENTS: [usize; 3] = [20, 30, 30];
 pub const TIER_PRICES: [u8; 4] = [25, 15, 10, 5];
 pub const TICK_INTERVALS_MS: [i64; SERIES_COUNT] = [1_000, 1_000, 5_000];
 pub const FEE_PRESETS: [u64; LEAGUE_COUNT] = [5_000_000, 15_000_000, 25_000_000];
+pub const END_PRICE_TOLERANCE: [i64; SERIES_COUNT] = [30, 60, 120];
 pub const SERIES_COUNT: usize = 3;
 pub const MIN_PLAYERS: usize = 2;
 pub const MAX_APPS: usize = 25;

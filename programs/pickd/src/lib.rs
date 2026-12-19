@@ -116,4 +116,18 @@ pub mod pickd {
     ) -> Result<()> {
         instructions::update_picks::handler(ctx, _series, _id, _preset, picks)
     }
+
+    pub fn end_round(ctx: Context<EndRound>, _series: u8, _id: u64) -> Result<()> {
+        instructions::end_round::handler(ctx, _series, _id)
+    }
+
+    pub fn settle_table<'info>(
+        ctx: Context<'info, SettleTable<'info>>,
+        _series: u8,
+        _id: u64,
+        _preset: u8,
+        _table_index: u32,
+    ) -> Result<()> {
+        instructions::settle_table::handler(ctx, _series, _id, _preset, _table_index)
+    }
 }
