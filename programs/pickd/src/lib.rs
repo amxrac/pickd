@@ -142,4 +142,12 @@ pub mod pickd {
     pub fn abort_round(ctx: Context<AbortRound>, _series: u8, _id: u64) -> Result<()> {
         instructions::abort_round::handler(ctx, _series, _id)
     }
+
+    pub fn abort_delegated_round(
+        ctx: Context<AbortDelegatedRound>,
+        _series: u8,
+        _id: u64,
+    ) -> Result<()> {
+        instructions::abort_delegated_round::handler(ctx, _series, _id)
+    }
 }

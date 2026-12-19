@@ -1,3 +1,4 @@
+pub mod abort_delegated_round;
 pub mod abort_round;
 pub mod accept_authority;
 pub mod boost_callback;
@@ -19,6 +20,7 @@ pub mod update_apps;
 pub mod update_picks;
 pub mod update_prices;
 
+pub use abort_delegated_round::*;
 pub use abort_round::*;
 pub use accept_authority::*;
 pub use boost_callback::*;
