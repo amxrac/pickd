@@ -1,0 +1,13 @@
+{
+  "scripts": {
+      "codama": "codama run js"
+    },
+  "devDependencies": {
+    "@codama/nodes-from-anchor": "^1.5.7",
+    "@codama/renderers-js": "^2.9.1",
+    "codama": "^1.11.1"
+  },
+  "dependencies": {
+    "@solana/kit": "^8.7.0"
+  }
+}
