@@ -11,6 +11,7 @@ pub mod schedule_ticks;
 pub mod set_keeper;
 pub mod start_round;
 pub mod update_apps;
+pub mod update_picks;
 pub mod update_prices;
 
 pub use accept_authority::*;
@@ -26,4 +27,5 @@ pub use schedule_ticks::*;
 pub use set_keeper::*;
 pub use start_round::*;
 pub use update_apps::*;
+pub use update_picks::*;
 pub use update_prices::*;

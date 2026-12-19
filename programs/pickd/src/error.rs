@@ -4,7 +4,7 @@ use anchor_lang::prelude::*;
 pub enum PickdError {
     #[msg("Invalid Program Data")]
     InvalidProgramData,
-    #[msg("Signer is not pickd authority")]
+    #[msg("Unauthorized signer")]
     Unauthorized,
     #[msg("App not found")]
     AppNotFound,

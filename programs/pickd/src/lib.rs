@@ -5,8 +5,10 @@ pub mod state;
 
 use anchor_lang::prelude::*;
 use ephemeral_rollups_sdk::anchor::ephemeral;
+use session_keys::{session_auth_or, SessionError};
 
 pub use constants::*;
+pub use error::*;
 pub use instructions::*;
 pub use state::*;
 
@@ -99,5 +101,19 @@ pub mod pickd {
         name: String,
     ) -> Result<()> {
         instructions::join_table::handler(ctx, _series, _id, preset, table_index, picks, name)
+    }
+
+    #[session_auth_or(
+       ctx.accounts.player.key() == ctx.accounts.player_wallet.key(),
+       PickdError::Unauthorized
+   )]
+    pub fn update_picks(
+        ctx: Context<UpdatePicks>,
+        _series: u8,
+        _id: u64,
+        _preset: u8,
+        picks: [u8; PICKS_PER_ENTRY],
+    ) -> Result<()> {
+        instructions::update_picks::handler(ctx, _series, _id, _preset, picks)
     }
 }

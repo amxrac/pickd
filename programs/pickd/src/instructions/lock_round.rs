@@ -58,6 +58,8 @@ impl<'info> LockRound<'info> {
         let empty = self.round_account.apps.iter().all(|a| a.picks == 0);
         self.round_account.status = if empty {
             RoundStatus::Settled
+        } else if self.round_account.playable_tables == 0 {
+            RoundStatus::Refunding
         } else {
             RoundStatus::Locked
         };
