@@ -59,17 +59,17 @@ import {
   type SeriesArgs,
 } from "../types";
 
-export const PICKD_ACCOUNT_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([
+export const PICKD_CONFIG_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([
   126, 116, 195, 45, 72, 131, 224, 86,
 ]);
 
-export function getPickdAccountDiscriminatorBytes(): ReadonlyUint8Array {
+export function getPickdConfigDiscriminatorBytes(): ReadonlyUint8Array {
   return fixEncoderSize(getBytesEncoder(), 8).encode(
-    PICKD_ACCOUNT_DISCRIMINATOR,
+    PICKD_CONFIG_DISCRIMINATOR,
   );
 }
 
-export type PickdAccount = {
+export type PickdConfig = {
   discriminator: ReadonlyUint8Array;
   authority: Address;
   keeper: Address;
@@ -81,7 +81,7 @@ export type PickdAccount = {
   bump: number;
 };
 
-export type PickdAccountArgs = {
+export type PickdConfigArgs = {
   authority: Address | HasAddress;
   keeper: Address | HasAddress;
   usdcMint: Address | HasAddress;
@@ -92,8 +92,8 @@ export type PickdAccountArgs = {
   bump: number;
 };
 
-/** Gets the encoder for {@link PickdAccountArgs} account data. */
-export function getPickdAccountEncoder(): Encoder<PickdAccountArgs> {
+/** Gets the encoder for {@link PickdConfigArgs} account data. */
+export function getPickdConfigEncoder(): Encoder<PickdConfigArgs> {
   return transformEncoder(
     getStructEncoder([
       ["discriminator", fixEncoderSize(getBytesEncoder(), 8)],
@@ -106,12 +106,12 @@ export function getPickdAccountEncoder(): Encoder<PickdAccountArgs> {
       ["pendingAuthority", getOptionEncoder(getAddressEncoder())],
       ["bump", getU8Encoder()],
     ]),
-    (value) => ({ ...value, discriminator: PICKD_ACCOUNT_DISCRIMINATOR }),
+    (value) => ({ ...value, discriminator: PICKD_CONFIG_DISCRIMINATOR }),
   );
 }
 
-/** Gets the decoder for {@link PickdAccount} account data. */
-export function getPickdAccountDecoder(): Decoder<PickdAccount> {
+/** Gets the decoder for {@link PickdConfig} account data. */
+export function getPickdConfigDecoder(): Decoder<PickdConfig> {
   return getStructDecoder([
     ["discriminator", fixDecoderSize(getBytesDecoder(), 8)],
     ["authority", getAddressDecoder()],
@@ -125,76 +125,76 @@ export function getPickdAccountDecoder(): Decoder<PickdAccount> {
   ]);
 }
 
-/** Gets the codec for {@link PickdAccount} account data. */
-export function getPickdAccountCodec(): Codec<PickdAccountArgs, PickdAccount> {
-  return combineCodec(getPickdAccountEncoder(), getPickdAccountDecoder());
+/** Gets the codec for {@link PickdConfig} account data. */
+export function getPickdConfigCodec(): Codec<PickdConfigArgs, PickdConfig> {
+  return combineCodec(getPickdConfigEncoder(), getPickdConfigDecoder());
 }
 
-export function decodePickdAccount<TAddress extends string = string>(
+export function decodePickdConfig<TAddress extends string = string>(
   encodedAccount: EncodedAccount<TAddress>,
-): Account<PickdAccount, TAddress>;
-export function decodePickdAccount<TAddress extends string = string>(
+): Account<PickdConfig, TAddress>;
+export function decodePickdConfig<TAddress extends string = string>(
   encodedAccount: MaybeEncodedAccount<TAddress>,
-): MaybeAccount<PickdAccount, TAddress>;
-export function decodePickdAccount<TAddress extends string = string>(
+): MaybeAccount<PickdConfig, TAddress>;
+export function decodePickdConfig<TAddress extends string = string>(
   encodedAccount: EncodedAccount<TAddress> | MaybeEncodedAccount<TAddress>,
-): Account<PickdAccount, TAddress> | MaybeAccount<PickdAccount, TAddress> {
+): Account<PickdConfig, TAddress> | MaybeAccount<PickdConfig, TAddress> {
   return decodeAccount(
     encodedAccount as MaybeEncodedAccount<TAddress>,
-    getPickdAccountDecoder(),
+    getPickdConfigDecoder(),
   );
 }
 
-export async function fetchPickdAccount<TAddress extends string = string>(
+export async function fetchPickdConfig<TAddress extends string = string>(
   rpc:
     | Parameters<typeof fetchEncodedAccount>[0]
     | ClientWithRpc<GetAccountInfoApi>,
   address: Address<TAddress> | HasAddress<TAddress>,
   config?: FetchAccountConfig,
-): Promise<Account<PickdAccount, TAddress>> {
-  const maybeAccount = await fetchMaybePickdAccount(rpc, address, config);
+): Promise<Account<PickdConfig, TAddress>> {
+  const maybeAccount = await fetchMaybePickdConfig(rpc, address, config);
   assertAccountExists(maybeAccount);
   return maybeAccount;
 }
 
-export async function fetchMaybePickdAccount<TAddress extends string = string>(
+export async function fetchMaybePickdConfig<TAddress extends string = string>(
   rpc:
     | Parameters<typeof fetchEncodedAccount>[0]
     | ClientWithRpc<GetAccountInfoApi>,
   address: Address<TAddress> | HasAddress<TAddress>,
   config?: FetchAccountConfig,
-): Promise<MaybeAccount<PickdAccount, TAddress>> {
+): Promise<MaybeAccount<PickdConfig, TAddress>> {
   const maybeAccount = await fetchEncodedAccount(
     "rpc" in rpc ? rpc.rpc : rpc,
     typeof address === "string" ? address : address.address,
     config,
   );
-  return decodePickdAccount(maybeAccount);
+  return decodePickdConfig(maybeAccount);
 }
 
-export async function fetchAllPickdAccount(
+export async function fetchAllPickdConfig(
   rpc:
     | Parameters<typeof fetchEncodedAccounts>[0]
     | ClientWithRpc<GetMultipleAccountsApi>,
   addresses: Array<Address | HasAddress>,
   config?: FetchAccountsConfig,
-): Promise<Account<PickdAccount>[]> {
-  const maybeAccounts = await fetchAllMaybePickdAccount(rpc, addresses, config);
+): Promise<Account<PickdConfig>[]> {
+  const maybeAccounts = await fetchAllMaybePickdConfig(rpc, addresses, config);
   assertAccountsExist(maybeAccounts);
   return maybeAccounts;
 }
 
-export async function fetchAllMaybePickdAccount(
+export async function fetchAllMaybePickdConfig(
   rpc:
     | Parameters<typeof fetchEncodedAccounts>[0]
     | ClientWithRpc<GetMultipleAccountsApi>,
   addresses: Array<Address | HasAddress>,
   config?: FetchAccountsConfig,
-): Promise<MaybeAccount<PickdAccount>[]> {
+): Promise<MaybeAccount<PickdConfig>[]> {
   const maybeAccounts = await fetchEncodedAccounts(
     "rpc" in rpc ? rpc.rpc : rpc,
     addresses.map((a) => (typeof a === "string" ? a : a.address)),
     config,
   );
-  return maybeAccounts.map((maybeAccount) => decodePickdAccount(maybeAccount));
+  return maybeAccounts.map((maybeAccount) => decodePickdConfig(maybeAccount));
 }

@@ -7,7 +7,7 @@
  */
 
 export * from "./entryAccount";
-export * from "./pickdAccount";
+export * from "./pickdConfig";
 export * from "./playerStatsAccount";
 export * from "./roundAccount";
 export * from "./tableAccount";

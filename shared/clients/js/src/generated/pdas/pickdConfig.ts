@@ -14,7 +14,7 @@ import {
   type ProgramDerivedAddress,
 } from "@solana/kit";
 
-export async function findPickdAccountPda(
+export async function findPickdConfigPda(
   config: { programAddress?: Address | HasAddress | undefined } = {},
 ): Promise<ProgramDerivedAddress> {
   const {

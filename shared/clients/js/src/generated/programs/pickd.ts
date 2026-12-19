@@ -37,14 +37,14 @@ import {
 } from "@solana/program-client-core";
 import {
   getEntryAccountCodec,
-  getPickdAccountCodec,
+  getPickdConfigCodec,
   getPlayerStatsAccountCodec,
   getRoundAccountCodec,
   getTableAccountCodec,
   type EntryAccount,
   type EntryAccountArgs,
-  type PickdAccount,
-  type PickdAccountArgs,
+  type PickdConfig,
+  type PickdConfigArgs,
   type PlayerStatsAccount,
   type PlayerStatsAccountArgs,
   type RoundAccount,
@@ -147,7 +147,7 @@ import {
   findDelegationMetadataRoundAccountPda,
   findDelegationRecordRoundAccountPda,
   findEntryAccountPda,
-  findPickdAccountPda,
+  findPickdConfigPda,
   findPlayerStatsPda,
   findProgramIdentityPda,
   findRoundAccountPda,
@@ -160,7 +160,7 @@ export const PICKD_PROGRAM_ADDRESS =
 
 export enum PickdAccount {
   EntryAccount,
-  PickdAccount,
+  PickdConfig,
   PlayerStatsAccount,
   RoundAccount,
   TableAccount,
@@ -190,7 +190,7 @@ export function identifyPickdAccount(
       0,
     )
   ) {
-    return PickdAccount.PickdAccount;
+    return PickdAccount.PickdConfig;
   }
   if (
     containsBytes(
@@ -985,8 +985,8 @@ export type PickdPlugin = {
 export type PickdPluginAccounts = {
   entryAccount: ReturnType<typeof getEntryAccountCodec> &
     SelfFetchFunctions<EntryAccountArgs, EntryAccount>;
-  pickdAccount: ReturnType<typeof getPickdAccountCodec> &
-    SelfFetchFunctions<PickdAccountArgs, PickdAccount>;
+  pickdConfig: ReturnType<typeof getPickdConfigCodec> &
+    SelfFetchFunctions<PickdConfigArgs, PickdConfig>;
   playerStatsAccount: ReturnType<typeof getPlayerStatsAccountCodec> &
     SelfFetchFunctions<PlayerStatsAccountArgs, PlayerStatsAccount>;
   roundAccount: ReturnType<typeof getRoundAccountCodec> &
@@ -1108,7 +1108,7 @@ export type PickdPluginInstructions = {
 
 export type PickdPluginPdas = {
   roundAccount: typeof findRoundAccountPda;
-  pickdAccount: typeof findPickdAccountPda;
+  pickdConfig: typeof findPickdConfigPda;
   entryAccount: typeof findEntryAccountPda;
   playerStats: typeof findPlayerStatsPda;
   bufferRoundAccount: typeof findBufferRoundAccountPda;
@@ -1136,7 +1136,7 @@ export function pickdProgram(
       pickd: <PickdPlugin>{
         accounts: {
           entryAccount: addSelfFetchFunctions(client, getEntryAccountCodec()),
-          pickdAccount: addSelfFetchFunctions(client, getPickdAccountCodec()),
+          pickdConfig: addSelfFetchFunctions(client, getPickdConfigCodec()),
           playerStatsAccount: addSelfFetchFunctions(
             client,
             getPlayerStatsAccountCodec(),
@@ -1355,8 +1355,8 @@ export function pickdProgram(
               programAddress:
                 pdaConfig?.programAddress ?? config.programAddress,
             }),
-          pickdAccount: (pdaConfig) =>
-            findPickdAccountPda({
+          pickdConfig: (pdaConfig) =>
+            findPickdConfigPda({
               programAddress:
                 pdaConfig?.programAddress ?? config.programAddress,
             }),

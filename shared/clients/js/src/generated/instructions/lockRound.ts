@@ -40,7 +40,7 @@ import {
   type ResolvedInstructionAccount,
   type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
-import { findPickdAccountPda, findRoundAccountPda } from "../pdas";
+import { findPickdConfigPda, findRoundAccountPda } from "../pdas";
 import { PICKD_PROGRAM_ADDRESS } from "../programs";
 
 export const LOCK_ROUND_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([
@@ -177,7 +177,7 @@ export async function getLockRoundInstructionAsync<
 
   // Resolve default values.
   if (!accounts.pickdAccount.value) {
-    accounts.pickdAccount.value = await findPickdAccountPda({ programAddress });
+    accounts.pickdAccount.value = await findPickdConfigPda({ programAddress });
   }
   if (!accounts.roundAccount.value) {
     accounts.roundAccount.value = await findRoundAccountPda(

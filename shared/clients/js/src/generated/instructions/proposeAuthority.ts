@@ -41,7 +41,7 @@ import {
   type ResolvedInstructionAccount,
   type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
-import { findPickdAccountPda } from "../pdas";
+import { findPickdConfigPda } from "../pdas";
 import { PICKD_PROGRAM_ADDRESS } from "../programs";
 
 export const PROPOSE_AUTHORITY_DISCRIMINATOR: ReadonlyUint8Array =
@@ -174,7 +174,7 @@ export async function getProposeAuthorityInstructionAsync<
 
   // Resolve default values.
   if (!accounts.pickdAccount.value) {
-    accounts.pickdAccount.value = await findPickdAccountPda({ programAddress });
+    accounts.pickdAccount.value = await findPickdConfigPda({ programAddress });
   }
 
   return Object.freeze({

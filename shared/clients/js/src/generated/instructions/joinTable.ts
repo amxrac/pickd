@@ -55,7 +55,7 @@ import {
 } from "@solana/program-client-core";
 import {
   findEntryAccountPda,
-  findPickdAccountPda,
+  findPickdConfigPda,
   findPlayerStatsPda,
   findRoundAccountPda,
   findTableAccountPda,
@@ -390,7 +390,7 @@ export async function getJoinTableInstructionAsync<
 
   // Resolve default values.
   if (!accounts.pickdAccount.value) {
-    accounts.pickdAccount.value = await findPickdAccountPda({ programAddress });
+    accounts.pickdAccount.value = await findPickdConfigPda({ programAddress });
   }
   if (!accounts.roundAccount.value) {
     accounts.roundAccount.value = await findRoundAccountPda(

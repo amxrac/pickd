@@ -1,12 +1,12 @@
 {
-    "idl": "idl/pickd.json",
-    "before": [],
-    "scripts": {
-        "js": {
-            "from": "@codama/renderers-js",
-            "args": [
-                "clients/js"
-            ]
-        }
+  "idl": "idl/pickd.json",
+  "before": [
+    {
+      "from": "@codama/visitors#updateAccountsVisitor",
+      "args": [{ "pickdAccount": { "name": "pickdConfig" } }]
     }
+  ],
+  "scripts": {
+    "js": { "from": "@codama/renderers-js", "args": ["clients/js"] }
+  }
 }

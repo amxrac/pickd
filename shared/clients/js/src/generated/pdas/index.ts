@@ -10,7 +10,7 @@ export * from "./bufferRoundAccount";
 export * from "./delegationMetadataRoundAccount";
 export * from "./delegationRecordRoundAccount";
 export * from "./entryAccount";
-export * from "./pickdAccount";
+export * from "./pickdConfig";
 export * from "./playerStats";
 export * from "./programIdentity";
 export * from "./roundAccount";

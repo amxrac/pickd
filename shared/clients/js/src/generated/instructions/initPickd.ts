@@ -42,7 +42,7 @@ import {
   type ResolvedInstructionAccount,
   type ResolvedInstructionAccountMeta,
 } from "@solana/program-client-core";
-import { findPickdAccountPda } from "../pdas";
+import { findPickdConfigPda } from "../pdas";
 import { PICKD_PROGRAM_ADDRESS } from "../programs";
 
 export const INIT_PICKD_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([
@@ -284,7 +284,7 @@ export async function getInitPickdInstructionAsync<
 
   // Resolve default values.
   if (!accounts.pickdAccount.value) {
-    accounts.pickdAccount.value = await findPickdAccountPda({ programAddress });
+    accounts.pickdAccount.value = await findPickdConfigPda({ programAddress });
   }
   if (!accounts.program.value) {
     accounts.program.value =
