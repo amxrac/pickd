@@ -4,7 +4,7 @@ use ephemeral_rollups_sdk::anchor::commit;
 use ephemeral_rollups_sdk::ephem::{FoldableIntentBuilder, MagicIntentBundleBuilder};
 
 #[event]
-pub struct RoundAborted {
+pub struct DelegatedRoundAborted {
     pub series: u8,
     pub id: u64,
 }
@@ -48,7 +48,7 @@ impl<'info> AbortDelegatedRound<'info> {
         .commit_and_undelegate(&[self.round_account.to_account_info()])
         .build_and_invoke()?;
 
-        emit!(RoundAborted { series, id });
+        emit!(DelegatedRoundAborted { series, id });
         Ok(())
     }
 }
