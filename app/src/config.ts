@@ -20,7 +20,6 @@ function urlVar(
 export const config = {
   rpcUrl: urlVar("VITE_RPC_URL", ["https:", "http:"]),
   erRpcUrl: urlVar("VITE_ER_RPC_URL", ["https:", "http:"]),
-  erWsUrl: urlVar("VITE_ER_WS_URL", ["wss:", "ws:"]),
   workerUrl: urlVar("VITE_WORKER_URL", ["https:", "http:"]),
   repoUrl: urlVar("VITE_REPO_URL", ["https:"]),
 };

@@ -9,6 +9,10 @@ export function formatUsdc(baseUnits: bigint): string {
   return `${whole}.${frac.toString().padStart(3, "0")}`;
 }
 
+export function formatFee(baseUnits: bigint): string {
+  return (baseUnits / 1_000_000n).toString();
+}
+
 export function exactUsdc(baseUnits: bigint): string | null {
   if (baseUnits % USDC_BASE_PER_THOUSANDTH === 0n) return null;
   return `${baseUnits / 1_000_000n}.${(baseUnits % 1_000_000n).toString().padStart(6, "0")} tUSDC`;

@@ -55,3 +55,6 @@
   --glass:rgb(10 10 11/.72);
   --backdrop:rgb(0 0 0/.6);
 }
+
+:root{--c-tile:#EEEEFF;--c-on-tile:#1A1A4D;--c-on-tile-sub:#4A4A7A;--c-tile-track:rgb(75 75 255/.16);--c-tile-live:#C2410C}
+[data-theme="dark"]{--c-tile:#1B1B2E;--c-on-tile:#F4F4F2;--c-on-tile-sub:rgb(244 244 242/.68);--c-tile-track:rgb(255 255 255/.14);--c-tile-live:#FF8A4C}

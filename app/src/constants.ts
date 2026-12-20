@@ -14,7 +14,7 @@ export const SERIES = [
     key: "sprint",
     name: "Sprint",
     icon: "timer",
-    timing: "10 min join · 10 min live",
+    timing: "Join within 10 min · scored over the next 10 min",
     joinSecs: 600,
     soonSecs: 60,
   },
@@ -22,7 +22,7 @@ export const SERIES = [
     key: "hourly",
     name: "Hourly",
     icon: "clock",
-    timing: "1 h join · 1 h live",
+    timing: "Join within the hour · scored over the next hour",
     joinSecs: 3_600,
     soonSecs: 300,
   },
@@ -30,7 +30,7 @@ export const SERIES = [
     key: "daily",
     name: "Daily",
     icon: "sun",
-    timing: "1 day join · 1 day live",
+    timing: "Join today · scored over the next 24 h",
     joinSecs: 86_400,
     soonSecs: 300,
   },
@@ -57,3 +57,13 @@ export const LEAGUES = [
 export type LeagueKey = (typeof LEAGUES)[number]["key"];
 
 export const SEATS = 5;
+export const PICKS_PER_ENTRY = 3;
+export const BUDGET = 50;
+export const NAME_MAX_BYTES = 32;
+
+export const SESSION_TOP_UP_LAMPORTS = 2_000_000;
+
+export const FAUCETS = {
+  usdc: "https://faucet.circle.com",
+  sol: "https://faucet.solana.com",
+};

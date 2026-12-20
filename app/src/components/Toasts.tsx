@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Icon, type IconName } from './Icon'
-import { ToastContext, type ToastApi } from './toast-context'
+import { ToastContext, type ToastApi, type ToastLink } from './toast-context'
 import s from './Toasts.module.css'
 
-type Toast = { id: number; message: string; icon: IconName }
+type Toast = { id: number; message: string; icon: IconName; link?: ToastLink }
 
 const LIFETIME_MS = 5000
 const AFTER_HOVER_MS = 2500
@@ -13,13 +13,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const nextId = useRef(0)
 
   const api = useMemo<ToastApi>(() => {
-    const show = (message: string, icon: IconName = 'info') =>
-      setToasts((list) => [...list, { id: nextId.current++, message, icon }])
+    const show = (message: string, icon: IconName = 'info', link?: ToastLink) =>
+      setToasts((list) => [...list, { id: nextId.current++, message, icon, link }])
     return {
       show,
-      error: (message, raw) => {
+      error: (message, raw, link) => {
         console.error(raw)
-        show(message, 'alert')
+        show(message, 'alert', link)
       },
     }
   }, [])
@@ -55,7 +55,17 @@ function ToastItem({ toast, onDone }: { toast: Toast; onDone: (id: number) => vo
       }}
     >
       <Icon name={toast.icon} />
-      <span>{toast.message}</span>
+      <span>
+        {toast.message}
+        {toast.link && (
+          <>
+            {' '}
+            <a className={s.link} href={toast.link.href} target="_blank" rel="noopener noreferrer">
+              {toast.link.label}
+            </a>
+          </>
+        )}
+      </span>
     </div>
   )
 }

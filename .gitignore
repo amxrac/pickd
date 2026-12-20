@@ -11,3 +11,4 @@ test-ledger
 .dev.vars
 *.wrangler
 app/.wrangler/tmp/
+.env.production

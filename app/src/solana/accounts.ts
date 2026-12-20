@@ -45,7 +45,12 @@ type Raw = IdlAccounts<Pickd>;
 const coder = baseProgram.coder.accounts;
 
 export type Config = {
-  series: { nextRoundId: bigint; lastLockedRoundId: bigint }[];
+  usdcMint: PublicKey;
+  series: {
+    nextRoundId: bigint;
+    lastLockedRoundId: bigint;
+    lastCounts: { mint: PublicKey; count: number }[];
+  }[];
   editing: boolean;
   appCount: number;
 };
@@ -53,9 +58,14 @@ export type Config = {
 export function decodeConfig(data: Buffer): Config {
   const raw = coder.decode<Raw["pickdAccount"]>("pickdAccount", data);
   return {
+    usdcMint: raw.usdcMint,
     series: raw.series.map((s) => ({
       nextRoundId: BigInt(s.nextRoundId.toString()),
       lastLockedRoundId: BigInt(s.lastLockedRoundId.toString()),
+      lastCounts: s.lastCounts.map((c: { mint: PublicKey; count: number }) => ({
+        mint: c.mint,
+        count: c.count,
+      })),
     })),
     editing: raw.editing,
     appCount: raw.apps.length,
@@ -72,6 +82,11 @@ export type RoundStatus =
   | "delegated"
   | "aborted";
 
+export type RoundApp = {
+  mint: PublicKey;
+  cost: number;
+};
+
 export type Round = {
   address: PublicKey;
   id: bigint;
@@ -79,6 +94,7 @@ export type Round = {
   endTs: number;
   status: RoundStatus;
   openTable: number[];
+  apps: RoundApp[];
 };
 
 export function decodeRound(address: PublicKey, data: Buffer): Round {
@@ -90,6 +106,7 @@ export function decodeRound(address: PublicKey, data: Buffer): Round {
     endTs: raw.endTs.toNumber(),
     status: Object.keys(raw.status)[0] as RoundStatus,
     openTable: raw.openTable,
+    apps: raw.apps.map((a) => ({ mint: a.mint, cost: a.cost })),
   };
 }
 
@@ -97,8 +114,11 @@ export type Table = {
   address: PublicKey;
   index: number;
   players: PublicKey[];
+  names: string[];
   pot: bigint;
 };
+
+const utf8 = new TextDecoder();
 
 export function decodeTable(address: PublicKey, data: Buffer): Table {
   const raw = coder.decode<Raw["tableAccount"]>("tableAccount", data);
@@ -106,6 +126,9 @@ export function decodeTable(address: PublicKey, data: Buffer): Table {
     address,
     index: raw.index,
     players: raw.players,
+    names: raw.names.map((bytes) =>
+      utf8.decode(Uint8Array.from(bytes)).replace(/\0+$/, ""),
+    ),
     pot: BigInt(raw.pot.toString()),
   };
 }
@@ -113,9 +136,10 @@ export function decodeTable(address: PublicKey, data: Buffer): Table {
 export type Entry = {
   address: PublicKey;
   table: PublicKey;
+  picks: number[];
 };
 
 export function decodeEntry(address: PublicKey, data: Buffer): Entry {
   const raw = coder.decode<Raw["entryAccount"]>("entryAccount", data);
-  return { address, table: raw.table };
+  return { address, table: raw.table, picks: raw.picks };
 }

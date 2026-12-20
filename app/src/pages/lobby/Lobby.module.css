@@ -1,0 +1,105 @@
+.hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(44px, 1.6rem + 3.8vw, 72px);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  color: var(--c-ink-strong);
+}
+
+.seat {
+  display: inline-block;
+  color: var(--c-accent-text);
+  transform: skewX(-10deg);
+  transform-origin: bottom;
+}
+
+.sub {
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--c-ink-subtle);
+}
+
+.sub a {
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.seg {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--r-control);
+  background: var(--c-well);
+  box-shadow: inset 0 0 0 1px var(--c-divider);
+  gap: 2px;
+  align-self: flex-end;
+}
+
+.seg button {
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--c-ink-subtle);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.seg button[aria-pressed='true'] {
+  background: var(--c-card);
+  color: var(--c-ink-strong);
+  box-shadow:
+    0 0 0 1px var(--c-line),
+    0 1px 2px rgb(0 0 0 / 0.06);
+}
+
+.roundSection {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.leagues {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+@container app (max-width: 1023px) {
+  .leagues {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container app (max-width: 640px) {
+  .seg {
+    align-self: flex-start;
+  }
+  .seg button {
+    height: 40px;
+  }
+  .leagues {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

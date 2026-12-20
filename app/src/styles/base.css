@@ -291,6 +291,26 @@ svg.i.lg {
   border: 1px solid var(--c-danger-line);
 }
 
+.banner-accent {
+  background: var(--c-accent-soft);
+  color: var(--c-on-accent-soft);
+  border: 1px solid color-mix(in srgb, var(--c-accent) 30%, transparent);
+}
+
+.banner-neutral {
+  background: var(--c-card);
+  color: var(--c-ink);
+  border: 1px solid var(--c-line);
+}
+
+.banner-live {
+  background: var(--c-live-soft);
+  color: var(--c-on-live-soft);
+  border: 1px solid color-mix(in srgb, var(--c-live) 30%, transparent);
+}
+
+.banner .spinner { margin-top: 3px; }
+
 .empty {
   padding: 40px 24px;
   text-align: center;
@@ -390,4 +410,29 @@ dialog::backdrop {
 
 @media (forced-colors: active) {
   .badge { border: 1px solid CanvasText; }
+}
+
+.dialog-body {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dialog-body h2 {
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--c-ink-strong);
+}
+
+.dialog-body p {
+  color: var(--c-ink-subtle);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }

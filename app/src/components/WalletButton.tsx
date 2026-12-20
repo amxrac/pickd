@@ -66,7 +66,7 @@ export function WalletButton() {
       <button className={s.wallet} popoverTarget={MENU_ID} aria-label={`Wallet ${short}. Open wallet menu`}>
         <span className={s.avatar} aria-hidden="true" />
         <span className="num">{short}</span>
-        <span className={s.net}>· devnet</span>
+        <span className={s.net}>· Solana</span>
       </button>
       <div id={MENU_ID} ref={menu} popover="auto" className={s.menu}>
         <button className={s.item} onClick={copy}>

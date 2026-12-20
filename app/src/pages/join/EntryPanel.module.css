@@ -1,0 +1,398 @@
+.panel {
+  position: sticky;
+  top: 72px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sec {
+  padding: 16px;
+}
+
+.sec + .sec {
+  border-top: 1px solid var(--c-divider);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.head b {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--c-ink-strong);
+}
+
+.head > span:last-child {
+  margin-left: auto;
+  flex: none;
+}
+
+.tier {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--c-card);
+  flex: none;
+}
+
+.sub {
+  display: block;
+  font-size: 12px;
+  color: var(--c-ink-subtle);
+}
+
+.youSeat {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .youSeat {
+    animation: seat-in 500ms var(--ease-out) 1;
+  }
+}
+
+@keyframes seat-in {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.meterHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.meterKey {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--c-ink-subtle);
+}
+
+.meterValue {
+  font-size: 20px;
+  line-height: 24px;
+  color: var(--c-ink-strong);
+}
+
+.meterValue :global(.unit) {
+  font-size: 13px;
+}
+
+.meter {
+  display: flex;
+  gap: 2px;
+  height: 10px;
+  margin: 8px 0;
+  border-radius: var(--r-full);
+  background: var(--c-divider);
+  overflow: hidden;
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+}
+
+.meterStatus {
+  font-size: 12px;
+  color: var(--c-ink-subtle);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 20px;
+}
+
+.slots {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.slot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 4px 0 10px;
+  border-radius: var(--r-md);
+  background: var(--c-well);
+  border: 1px solid var(--c-divider);
+}
+
+.slot.open {
+  border-style: dashed;
+  border-color: var(--c-line);
+  background: transparent;
+  color: var(--c-ink-subtle);
+  font-size: 13px;
+  padding-right: 10px;
+}
+
+.mark {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  font-size: 8px;
+  font-weight: 500;
+  color: #fff;
+  flex: none;
+}
+
+.markSm {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+}
+
+.slotName {
+  font-weight: 500;
+  color: var(--c-ink-strong);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.slotCost {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--c-ink-subtle);
+}
+
+.remove {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--c-ink-subtle);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .remove:hover {
+    background: var(--c-card);
+    color: var(--c-ink-strong);
+  }
+}
+
+.lockIcon {
+  width: 36px;
+  display: grid;
+  place-items: center;
+  color: var(--c-ink-subtle);
+}
+
+.field label {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--c-ink-strong);
+  margin-bottom: 8px;
+}
+
+.field label :global(.t-sub) {
+  font-weight: 400;
+}
+
+.field input {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--c-control-border);
+  background: var(--c-card);
+  color: var(--c-ink-strong);
+  font: inherit;
+  font-size: 14px;
+}
+
+.field input[readonly] {
+  background: var(--c-well);
+  border-color: var(--c-line);
+}
+
+.help {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--c-ink-subtle);
+}
+
+.count {
+  flex: none;
+  white-space: nowrap;
+}
+
+.near {
+  color: var(--c-live);
+}
+
+.sum {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.sum > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.sum dt {
+  color: var(--c-ink-subtle);
+}
+
+.sum dd {
+  margin: 0;
+  color: var(--c-ink-strong);
+}
+
+.note {
+  margin-top: 8px;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--c-ink-subtle);
+}
+
+.alert {
+  margin-top: 12px;
+  border-radius: var(--r-md);
+  padding: 10px 12px;
+  font-size: 13px;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  background: var(--c-danger-fill);
+  color: var(--c-on-danger);
+  border: 1px solid var(--c-danger-line);
+}
+
+.alert b {
+  font-weight: 500;
+}
+
+.alert a {
+  color: inherit;
+  font-weight: 500;
+}
+
+.cta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hint {
+  font-size: 12px;
+  color: var(--c-ink-subtle);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  text-align: center;
+}
+
+.reason {
+  font-size: 12px;
+  color: var(--c-on-danger);
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+}
+
+.dock {
+  display: none;
+}
+
+.dockSlots {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.dockSlot {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 6px;
+  border-radius: var(--r-md);
+  background: var(--c-card);
+  border: 1px solid var(--c-divider);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--c-ink-strong);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.dockSlot span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dockSlot.open {
+  border-style: dashed;
+  border-color: var(--c-line);
+  background: transparent;
+  color: var(--c-ink-subtle);
+  justify-content: center;
+}
+
+@container app (max-width: 760px) {
+  .panel {
+    position: static;
+  }
+}
+
+@container app (max-width: 640px) {
+  .desk {
+    display: none;
+  }
+  .dock {
+    display: block;
+    position: sticky;
+    bottom: calc(57px + env(safe-area-inset-bottom));
+    z-index: var(--z-sticky);
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+    border-top: 1px solid var(--c-divider);
+    padding: 12px 16px;
+    margin: 0 -16px -32px;
+  }
+  .dock .meter {
+    margin: 6px 0 10px;
+  }
+}
