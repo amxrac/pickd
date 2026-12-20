@@ -1,8 +1,12 @@
 import { NavLink } from 'react-router'
+import { notificationsLabel, useNotifications } from '../notifications'
 import { Icon } from './Icon'
+import { UnreadCount } from './UnreadCount'
 import s from './TabBar.module.css'
 
 export function TabBar() {
+  const { unread } = useNotifications()
+
   return (
     <nav className={s.tabbar} aria-label="Main, mobile">
       <NavLink to="/" end>
@@ -19,10 +23,10 @@ export function TabBar() {
         <span aria-hidden="true">Leaders</span>
         <span className="sr-only">Leaderboard</span>
       </NavLink>
-      <NavLink to="/notifications">
+      <NavLink to="/notifications" aria-label={notificationsLabel(unread)}>
         <Icon name="bell" large />
         <span aria-hidden="true">Alerts</span>
-        <span className="sr-only">Notifications</span>
+        <UnreadCount unread={unread} />
       </NavLink>
     </nav>
   )

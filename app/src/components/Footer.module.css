@@ -57,6 +57,15 @@
   font-weight: 500;
 }
 
+.github {
+  flex: none;
+}
+
+:global([data-theme='dark']) .githubBlack,
+:global([data-theme='light']) .githubWhite {
+  display: none;
+}
+
 .sourceText {
   opacity: 0;
   transform: translateX(-4px);

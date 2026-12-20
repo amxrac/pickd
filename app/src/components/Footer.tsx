@@ -27,7 +27,8 @@ export function Footer() {
             rel="noopener noreferrer"
             aria-label="View source on GitHub"
           >
-            <Icon name="github" large />
+            <img className={`${s.github} ${s.githubBlack}`} src="/GitHub_Invertocat_Black.svg" alt="" width={20} height={20} />
+            <img className={`${s.github} ${s.githubWhite}`} src="/GitHub_Invertocat_White.svg" alt="" width={20} height={20} />
             <span className={s.sourceText} aria-hidden="true">
               View source
             </span>

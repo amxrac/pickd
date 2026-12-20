@@ -1,6 +1,5 @@
-// Ids of the <symbol>s in index.html (without the "i-" prefix).
 export type IconName =
-  | 'bell' | 'timer' | 'sun' | 'moon' | 'clock' | 'lock' | 'github' | 'msg' | 'info' | 'alert'
+  | 'bell' | 'timer' | 'sun' | 'moon' | 'clock' | 'lock' | 'msg' | 'info' | 'alert'
   | 'check' | 'refresh' | 'eye' | 'zap' | 'up' | 'down' | 'trophy' | 'ticket' | 'home' | 'chev'
   | 'wallet' | 'book' | 'play' | 'copy' | 'external' | 'logout'
 

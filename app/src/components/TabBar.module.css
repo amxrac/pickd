@@ -33,4 +33,9 @@
   .tabbar a[aria-current='page'] {
     color: var(--c-ink-strong);
   }
+
+  .tabbar :global(.count) {
+    top: 6px;
+    right: calc(50% - 20px);
+  }
 }
