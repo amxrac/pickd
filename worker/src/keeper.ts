@@ -1,5 +1,12 @@
-import type { Address, Instruction } from '@solana/kit';
-import { fetchAllMaybeEntryAccount, fetchAllMaybeTableAccount } from '../../shared/clients/js/src/generated/accounts';
+import { getBase58Decoder, getBase64Encoder, type Address, type Base58EncodedBytes, type Instruction } from '@solana/kit';
+import {
+	getEntryAccountDecoder,
+	getEntryAccountDiscriminatorBytes,
+	getTableAccountDecoder,
+	getTableAccountDiscriminatorBytes,
+	type EntryAccount,
+	type TableAccount,
+} from '../../shared/clients/js/src/generated/accounts';
 import {
 	getAbortDelegatedRoundInstructionAsync,
 	getAbortRoundInstructionAsync,
@@ -22,7 +29,6 @@ import {
 	SERIES_NAMES,
 	baseRpc,
 	confirmSig,
-	entryPda,
 	erRpc,
 	fetchPickd,
 	fetchRound,
@@ -33,7 +39,6 @@ import {
 	roundPda,
 	sendIxs,
 	sleep,
-	tablePda,
 	withRemaining,
 	type BlockhashLifetime,
 	type Rpc,
@@ -42,13 +47,43 @@ import {
 const START_GRACE = [120n, 300n, 900n];
 const FEES = [5_000_000n, 15_000_000n, 25_000_000n];
 const MAGIC_PROGRAM = 'Magic11111111111111111111111111111111111111' as Address;
-const LEAGUES = [0, 1, 2] as const;
 const MIN_PLAYERS = 2;
 const ROUND_WINDOW = 2n;
 const TICK_STALE_SECS = 30n;
 const PAYOUTS_PER_TX = 3;
 const MAX_SENDS = 6;
 const SEND_GAP_MS = 1100;
+
+const TABLE_DISC = getBase58Decoder().decode(getTableAccountDiscriminatorBytes()) as Base58EncodedBytes;
+const ENTRY_DISC = getBase58Decoder().decode(getEntryAccountDiscriminatorBytes()) as Base58EncodedBytes;
+const ROUND_FIELD_OFFSET = 8n;
+const base64 = getBase64Encoder();
+const tableDecoder = getTableAccountDecoder();
+const entryDecoder = getEntryAccountDecoder();
+
+async function accountsByRound<T>(
+	rpc: Rpc,
+	round: Address,
+	disc: Base58EncodedBytes,
+	decode: (bytes: Uint8Array) => T,
+): Promise<{ addr: Address; data: T }[]> {
+	const res = await rpc
+		.getProgramAccounts(PROGRAM_ID, {
+			encoding: 'base64',
+			filters: [
+				{ memcmp: { offset: 0n, bytes: disc, encoding: 'base58' } },
+				{ memcmp: { offset: ROUND_FIELD_OFFSET, bytes: round as unknown as Base58EncodedBytes, encoding: 'base58' } },
+			],
+		})
+		.send();
+	return res.map(({ pubkey, account }) => ({
+		addr: pubkey,
+		data: decode(base64.encode(account.data[0]) as Uint8Array),
+	}));
+}
+
+const roundTables = (rpc: Rpc, round: Address) => accountsByRound<TableAccount>(rpc, round, TABLE_DISC, (b) => tableDecoder.decode(b));
+const roundEntries = (rpc: Rpc, round: Address) => accountsByRound<EntryAccount>(rpc, round, ENTRY_DISC, (b) => entryDecoder.decode(b));
 
 export type KeeperEvent = {
 	type: 'results' | 'paid' | 'refunded';
@@ -89,13 +124,15 @@ export async function tick(env: Env): Promise<KeeperResult> {
 		return l;
 	};
 
+	const capped = () => result.sent >= MAX_SENDS;
+
 	const send = async (
 		label: string,
 		ixs: Instruction[],
 		target: Rpc = rpc,
 		opts: { skipPreflight?: boolean; confirm?: boolean } = {},
 	): Promise<string | null> => {
-		if (result.sent >= MAX_SENDS) {
+		if (capped()) {
 			console.log(`keeper: ${label} deferred (send cap reached)`);
 			return null;
 		}
@@ -120,30 +157,89 @@ export async function tick(env: Env): Promise<KeeperResult> {
 		}
 	};
 
-	const loadTables = async (roundAddr: Address, openTable: readonly (number | bigint)[]) => {
-		const keys: { preset: number; index: number; addr: Address }[] = [];
-		for (const preset of LEAGUES) {
-			for (let i = 0; i <= Number(openTable[preset]); i++) {
-				keys.push({ preset, index: i, addr: await tablePda(roundAddr, preset, i) });
+	const payoutRound = async (
+		series: number,
+		label: string,
+		id: bigint,
+		roundAddr: Address,
+		status: RoundStatus,
+		smallTablesOnly: boolean,
+	) => {
+		const tables = (await roundTables(rpc, roundAddr)).filter((t) => !smallTablesOnly || t.data.players.length < MIN_PLAYERS);
+		if (tables.length === 0) return;
+
+		const entries = new Map<string, { addr: Address; claimed: boolean }>();
+		for (const e of await roundEntries(rpc, roundAddr)) {
+			entries.set(`${e.data.table}:${e.data.player}`, { addr: e.addr, claimed: e.data.claimed });
+		}
+		const entryOf = (table: Address, player: Address) => entries.get(`${table}:${player}`);
+
+		const payouts: { ix: Instruction; event: Omit<KeeperEvent, 'sig'> }[] = [];
+
+		for (const t of tables) {
+			const players = t.data.players;
+			const refundAll = status === RoundStatus.Refundable || players.length < MIN_PLAYERS;
+			const common = {
+				payer: keeper,
+				pickdAccount: pickdAddr,
+				roundAccount: roundAddr,
+				tableAccount: t.addr,
+				usdcMint: pickd.usdcMint,
+				series,
+				id,
+				preset: t.data.preset,
+			};
+
+			if (refundAll) {
+				for (const player of players) {
+					const e = entryOf(t.addr, player);
+					if (!e || e.claimed) continue;
+					payouts.push({
+						ix: await getRefundInstructionAsync({ ...common, player, entryAccount: e.addr }),
+						event: { type: 'refunded', wallet: player, series, roundId: id, table: t.addr, amount: FEES[t.data.preset] },
+					});
+				}
+			} else if (status === RoundStatus.Ended) {
+				if (!t.data.settled) {
+					const entryAddrs = players.map((p) => entryOf(t.addr, p)?.addr);
+					if (entryAddrs.some((a) => !a)) continue;
+					const settle = await getSettleTableInstructionAsync({
+						roundAccount: roundAddr,
+						tableAccount: t.addr,
+						series,
+						id,
+						preset: t.data.preset,
+						tableIndex: t.data.index,
+					});
+					const sig = await send(`settle ${label} L${t.data.preset} T${t.data.index}`, [withRemaining(settle, entryAddrs as Address[])]);
+					if (sig) {
+						for (const wallet of players) {
+							result.events.push({ type: 'results', wallet, series, roundId: id, table: t.addr, sig });
+						}
+					}
+				} else {
+					const amount = t.data.pot / BigInt(t.data.winnerCount);
+					for (let seat = 0; seat < players.length; seat++) {
+						const player = players[seat];
+						const e = entryOf(t.addr, player);
+						if (!e || e.claimed || (t.data.winners & (1 << seat)) === 0) continue;
+						payouts.push({
+							ix: await getClaimInstructionAsync({ ...common, player, entryAccount: e.addr }),
+							event: { type: 'paid', wallet: player, series, roundId: id, table: t.addr, amount },
+						});
+					}
+				}
 			}
 		}
-		const accs = await fetchAllMaybeTableAccount(
-			rpc,
-			keys.map((k) => k.addr),
-		);
-		return keys.flatMap((k, i) => {
-			const acc = accs[i];
-			return acc.exists ? [{ ...k, data: acc.data }] : [];
-		});
-	};
 
-	const unclaimedEntries = async (roundAddr: Address, preset: number, players: readonly Address[]) => {
-		const addrs = await Promise.all(players.map((player) => entryPda(roundAddr, preset, player)));
-		const accs = await fetchAllMaybeEntryAccount(rpc, addrs);
-		return players.flatMap((player, seat) => {
-			const acc = accs[seat];
-			return acc.exists && !acc.data.claimed ? [{ player, seat, addr: addrs[seat] }] : [];
-		});
+		for (let i = 0; i < payouts.length; i += PAYOUTS_PER_TX) {
+			const batch = payouts.slice(i, i + PAYOUTS_PER_TX);
+			const sig = await send(
+				`payouts ${label} [${i / PAYOUTS_PER_TX}]`,
+				batch.map((p) => p.ix),
+			);
+			if (sig) for (const p of batch) result.events.push({ ...p.event, sig });
+		}
 	};
 
 	const processRound = async (series: number, name: string, id: bigint) => {
@@ -209,6 +305,10 @@ export async function tick(env: Env): Promise<KeeperResult> {
 					}
 				}
 			}
+
+			if (now >= base.data.lockTs && !capped()) {
+				await payoutRound(series, label, id, roundAddr, live.data.status, true);
+			}
 			return;
 		}
 
@@ -224,71 +324,8 @@ export async function tick(env: Env): Promise<KeeperResult> {
 			return;
 		}
 
-		if (now < base.data.lockTs) return;
-		const tables = await loadTables(roundAddr, base.data.openTable);
-		if (tables.length === 0) return;
-
-		const payouts: { ix: Instruction; event: Omit<KeeperEvent, 'sig'> }[] = [];
-		for (const t of tables) {
-			const players = t.data.players;
-			const refundAll = status === RoundStatus.Refundable || players.length < MIN_PLAYERS;
-			const common = {
-				payer: keeper,
-				pickdAccount: pickdAddr,
-				roundAccount: roundAddr,
-				tableAccount: t.addr,
-				usdcMint: pickd.usdcMint,
-				series,
-				id,
-				preset: t.preset,
-			};
-
-			if (refundAll) {
-				for (const e of await unclaimedEntries(roundAddr, t.preset, players)) {
-					payouts.push({
-						ix: await getRefundInstructionAsync({ ...common, player: e.player, entryAccount: e.addr }),
-						event: { type: 'refunded', wallet: e.player, series, roundId: id, table: t.addr, amount: FEES[t.preset] },
-					});
-				}
-			} else if (status === RoundStatus.Ended) {
-				if (!t.data.settled) {
-					const entryAddrs = await Promise.all(players.map((player) => entryPda(roundAddr, t.preset, player)));
-					const settle = await getSettleTableInstructionAsync({
-						roundAccount: roundAddr,
-						tableAccount: t.addr,
-						series,
-						id,
-						preset: t.preset,
-						tableIndex: t.index,
-					});
-					const sig = await send(`settle ${label} L${t.preset} T${t.index}`, [withRemaining(settle, entryAddrs)]);
-					if (sig) {
-						for (const wallet of players) {
-							result.events.push({ type: 'results', wallet, series, roundId: id, table: t.addr, sig });
-						}
-					}
-				} else {
-					const amount = t.data.pot / BigInt(t.data.winnerCount);
-					for (const e of await unclaimedEntries(roundAddr, t.preset, players)) {
-						if ((t.data.winners & (1 << e.seat)) !== 0) {
-							payouts.push({
-								ix: await getClaimInstructionAsync({ ...common, player: e.player, entryAccount: e.addr }),
-								event: { type: 'paid', wallet: e.player, series, roundId: id, table: t.addr, amount },
-							});
-						}
-					}
-				}
-			}
-		}
-
-		for (let i = 0; i < payouts.length; i += PAYOUTS_PER_TX) {
-			const batch = payouts.slice(i, i + PAYOUTS_PER_TX);
-			const sig = await send(
-				`payouts ${label} [${i / PAYOUTS_PER_TX}]`,
-				batch.map((p) => p.ix),
-			);
-			if (sig) for (const p of batch) result.events.push({ ...p.event, sig });
-		}
+		if (now < base.data.lockTs || capped()) return;
+		await payoutRound(series, label, id, roundAddr, status, false);
 	};
 
 	for (let series = 0; series < SERIES_COUNT; series++) {
@@ -302,9 +339,13 @@ export async function tick(env: Env): Promise<KeeperResult> {
 				const curAddr = await roundPda(series, current);
 				const cur = await fetchRound(rpc, curAddr);
 				if (cur && cur.data.status === RoundStatus.Open && now >= cur.data.lockTs) {
-					const ixs: Instruction[] = [
-						await getLockRoundInstructionAsync({ pickdAccount: pickdAddr, roundAccount: curAddr, series, id: current }),
-					];
+					const lockIx = await getLockRoundInstructionAsync({
+						pickdAccount: pickdAddr,
+						roundAccount: curAddr,
+						series,
+						id: current,
+					});
+					const ixs: Instruction[] = [lockIx];
 					if (openAllowed) {
 						ixs.push(
 							await getOpenRoundInstructionAsync({
@@ -316,8 +357,10 @@ export async function tick(env: Env): Promise<KeeperResult> {
 							}),
 						);
 					}
-					await send(`lock ${name} #${current}${openAllowed ? ` + open #${next}` : ''}`, ixs);
-					continue;
+					const sig = await send(`lock ${name} #${current}${openAllowed ? ` + open #${next}` : ''}`, ixs);
+					if (sig || dryRun || capped()) continue;
+
+					if (openAllowed && (await send(`lock ${name} #${current}`, [lockIx]))) continue;
 				}
 			}
 

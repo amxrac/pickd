@@ -4,7 +4,7 @@
  */
 {
 	"$schema": "node_modules/wrangler/config-schema.json",
-	"name": "worker",
+	"name": "pickd-api",
 	"main": "src/index.ts",
 	"compatibility_date": "2026-12-16",
 	"observability": {
@@ -22,7 +22,7 @@
 	],
 	"vars": {
 		"ER_RPC_URL": "https://devnet-eu.magicblock.app",
-		"DRY_RUN": "true",
+		"DRY_RUN": "false",
 		"ALLOWED_ORIGINS": "http://localhost:5173"
 	}
 	/**

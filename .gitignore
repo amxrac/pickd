@@ -7,3 +7,7 @@ test-ledger
 .yarn
 .surfpool
 *.env
+.env.development
+.dev.vars
+*.wrangler
+app/.wrangler/tmp/

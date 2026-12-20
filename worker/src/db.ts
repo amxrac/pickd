@@ -12,14 +12,14 @@ export async function insertEvents(db: D1Database, events: KeeperEvent[]): Promi
 	);
 }
 
-export async function listEvents(db: D1Database, wallet: string, since: number, limit = 50) {
+export async function listEvents(db: D1Database, wallet: string, sinceId: number, limit = 50) {
 	const { results } = await db
 		.prepare(
-			`SELECT type, series, round_id, table_addr, amount, sig, created_at
-			 FROM events WHERE wallet = ? AND created_at > ?
-			 ORDER BY created_at DESC LIMIT ?`,
+			`SELECT id, type, series, round_id, table_addr, amount, sig, created_at
+			 FROM events WHERE wallet = ? AND id > ?
+			 ORDER BY id DESC LIMIT ?`,
 		)
-		.bind(wallet, since, limit)
+		.bind(wallet, sinceId, limit)
 		.all();
 	return results;
 }
