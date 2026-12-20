@@ -1,5 +1,5 @@
-import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useWallet } from "@solana/wallet-adapter-react";
+import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
 import { config } from "./config";
 
@@ -29,15 +29,33 @@ async function fetchNotifications(
 }
 
 const seenKey = (wallet: string) => `pickd:notifications-seen:${wallet}`;
+const SEEN_EVENT = "pickd:notifications-seen";
 
 function subscribeSeen(onChange: () => void) {
   window.addEventListener("storage", onChange);
-  return () => window.removeEventListener("storage", onChange);
+  window.addEventListener(SEEN_EVENT, onChange);
+  return () => {
+    window.removeEventListener("storage", onChange);
+    window.removeEventListener(SEEN_EVENT, onChange);
+  };
 }
 
 function readSeen(wallet: string): number {
-  const n = Number(localStorage.getItem(seenKey(wallet)));
-  return Number.isSafeInteger(n) && n >= 0 ? n : 0;
+  try {
+    const n = Number(localStorage.getItem(seenKey(wallet)));
+    return Number.isSafeInteger(n) && n >= 0 ? n : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function markSeen(wallet: string, newestId: number) {
+  try {
+    localStorage.setItem(seenKey(wallet), String(newestId));
+  } catch {
+    // storage blocked: the badge clears for this visit but won't persist
+  }
+  window.dispatchEvent(new Event(SEEN_EVENT));
 }
 
 export function useNotifications() {
@@ -54,7 +72,10 @@ export function useNotifications() {
             queryClient.getQueryData<NotificationEvent[]>(queryKey) ?? [];
           const newestId = known[0]?.id ?? 0;
           const fresh = await fetchNotifications(wallet, newestId);
-          return [...fresh, ...known].sort((a, b) => b.id - a.id);
+          const knownIds = new Set(known.map((e) => e.id));
+          return [...fresh.filter((e) => !knownIds.has(e.id)), ...known].sort(
+            (a, b) => b.id - a.id,
+          );
         }
       : skipToken,
   });
@@ -65,7 +86,7 @@ export function useNotifications() {
 
   const unread = events?.filter((e) => e.id > lastSeen).length;
 
-  return { events, unread };
+  return { events, unread, lastSeen, wallet };
 }
 
 export function notificationsLabel(unread: number | undefined): string {

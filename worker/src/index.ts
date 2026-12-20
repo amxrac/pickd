@@ -37,7 +37,9 @@ const routes = app
 	.get('/notifications', async (c) => {
 		const wallet = c.req.query('wallet') ?? '';
 		if (!BASE58.test(wallet)) return c.json({ error: 'invalid wallet' }, 400);
-		const sinceId = Number(c.req.query('since_id') ?? 0) || 0;
+		const rawSince = c.req.query('since_id') ?? '0';
+		if (!/^\d+$/.test(rawSince)) return c.json({ error: 'invalid since_id' }, 400);
+		const sinceId = Number(rawSince);
 		return c.json({ events: await listEvents(c.env.DB, wallet, sinceId) }, 200);
 	});
 

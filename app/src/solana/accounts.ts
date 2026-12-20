@@ -1,0 +1,121 @@
+import type { IdlAccounts } from "@anchor-lang/core";
+import { PublicKey } from "@solana/web3.js";
+import type { Pickd } from "@shared/idl/pickd";
+import { baseProgram } from "./programs";
+
+const PROGRAM_ID = baseProgram.programId;
+export const DELEGATION_PROGRAM_ID = new PublicKey(
+  "DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh",
+);
+
+const u64Le = (n: bigint) => {
+  const b = Buffer.alloc(8);
+  b.writeBigUInt64LE(n);
+  return b;
+};
+
+const u32Le = (n: number) => {
+  const b = Buffer.alloc(4);
+  b.writeUInt32LE(n);
+  return b;
+};
+
+const pda = (seeds: Buffer[]) =>
+  PublicKey.findProgramAddressSync(seeds, PROGRAM_ID)[0];
+
+export const pickdPda = pda([Buffer.from("pickd")]);
+export const roundPda = (series: number, id: bigint) =>
+  pda([Buffer.from("round"), Buffer.from([series]), u64Le(id)]);
+export const tablePda = (round: PublicKey, preset: number, index: number) =>
+  pda([
+    Buffer.from("table"),
+    round.toBuffer(),
+    Buffer.from([preset]),
+    u32Le(index),
+  ]);
+export const entryPda = (round: PublicKey, preset: number, player: PublicKey) =>
+  pda([
+    Buffer.from("entry"),
+    round.toBuffer(),
+    Buffer.from([preset]),
+    player.toBuffer(),
+  ]);
+
+type Raw = IdlAccounts<Pickd>;
+const coder = baseProgram.coder.accounts;
+
+export type Config = {
+  series: { nextRoundId: bigint; lastLockedRoundId: bigint }[];
+  editing: boolean;
+  appCount: number;
+};
+
+export function decodeConfig(data: Buffer): Config {
+  const raw = coder.decode<Raw["pickdAccount"]>("pickdAccount", data);
+  return {
+    series: raw.series.map((s) => ({
+      nextRoundId: BigInt(s.nextRoundId.toString()),
+      lastLockedRoundId: BigInt(s.lastLockedRoundId.toString()),
+    })),
+    editing: raw.editing,
+    appCount: raw.apps.length,
+  };
+}
+
+export type RoundStatus =
+  | "open"
+  | "locked"
+  | "live"
+  | "ended"
+  | "settled"
+  | "refundable"
+  | "delegated"
+  | "aborted";
+
+export type Round = {
+  address: PublicKey;
+  id: bigint;
+  lockTs: number;
+  endTs: number;
+  status: RoundStatus;
+  openTable: number[];
+};
+
+export function decodeRound(address: PublicKey, data: Buffer): Round {
+  const raw = coder.decode<Raw["roundAccount"]>("roundAccount", data);
+  return {
+    address,
+    id: BigInt(raw.id.toString()),
+    lockTs: raw.lockTs.toNumber(),
+    endTs: raw.endTs.toNumber(),
+    status: Object.keys(raw.status)[0] as RoundStatus,
+    openTable: raw.openTable,
+  };
+}
+
+export type Table = {
+  address: PublicKey;
+  index: number;
+  players: PublicKey[];
+  pot: bigint;
+};
+
+export function decodeTable(address: PublicKey, data: Buffer): Table {
+  const raw = coder.decode<Raw["tableAccount"]>("tableAccount", data);
+  return {
+    address,
+    index: raw.index,
+    players: raw.players,
+    pot: BigInt(raw.pot.toString()),
+  };
+}
+
+export type Entry = {
+  address: PublicKey;
+  table: PublicKey;
+};
+
+export function decodeEntry(address: PublicKey, data: Buffer): Entry {
+  const raw = coder.decode<Raw["entryAccount"]>("entryAccount", data);
+  return { address, table: raw.table };
+}
