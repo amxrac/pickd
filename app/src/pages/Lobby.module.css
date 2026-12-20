@@ -1,0 +1,31 @@
+.hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(44px, 1.6rem + 3.8vw, 72px);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  color: var(--c-ink-strong);
+}
+
+.seat {
+  display: inline-block;
+  color: var(--c-accent-text);
+  transform: skewX(-10deg);
+  transform-origin: bottom;
+}
+
+.sub {
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--c-ink-subtle);
+}

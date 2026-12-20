@@ -1,0 +1,37 @@
+import { Link, NavLink } from 'react-router'
+import { useTheme } from '../theme'
+import { Icon } from './Icon'
+import { WalletButton } from './WalletButton'
+import s from './Header.module.css'
+
+export function Header() {
+  const { theme, toggle } = useTheme()
+  const nextTheme = theme === 'dark' ? 'light' : 'dark'
+
+  return (
+    <header className={s.header}>
+      <div className={s.inner}>
+        <Link className={s.wordmark} to="/" aria-label="Pickd, lobby">
+          pickd<i aria-hidden="true">.</i>
+        </Link>
+        <nav className={s.nav} aria-label="Main">
+          <NavLink to="/" end>
+            Lobby
+          </NavLink>
+          <NavLink to="/entries">My entries</NavLink>
+          <NavLink to="/leaderboard">Leaderboard</NavLink>
+          <NavLink to="/how">How it works</NavLink>
+        </nav>
+        <div className={s.right}>
+          <NavLink className={`icon-btn ${s.hideSm}`} to="/notifications" aria-label="Notifications">
+            <Icon name="bell" large />
+          </NavLink>
+          <button className={`icon-btn ${s.hideSm}`} onClick={toggle} aria-label={`Switch to ${nextTheme} theme`}>
+            <Icon name={theme === 'dark' ? 'sun' : 'moon'} large />
+          </button>
+          <WalletButton />
+        </div>
+      </div>
+    </header>
+  )
+}

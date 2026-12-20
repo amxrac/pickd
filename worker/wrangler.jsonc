@@ -23,7 +23,7 @@
 	"vars": {
 		"ER_RPC_URL": "https://devnet-eu.magicblock.app",
 		"DRY_RUN": "false",
-		"ALLOWED_ORIGINS": "http://localhost:5173"
+		"ALLOWED_ORIGINS": "http://localhost:5173,https://pickd-app.pages.dev"
 	}
 	/**
 	 * Smart Placement
