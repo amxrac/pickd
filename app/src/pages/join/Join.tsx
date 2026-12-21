@@ -188,8 +188,8 @@ function JoinRound({ params }: { params: JoinParams }) {
             </h1>
             <p className={s.sub}>
               {flat
-                ? "Every app costs the same this round. Costs follow popularity once people start picking."
-                : `Spend up to ${BUDGET} credits on 3 apps. Apps cost 25, 15, 10 or 5 credits, by how often they were picked last round. Your score is their combined % move.`}
+                ? "Every token costs the same this round. Costs follow popularity once people start picking."
+                : `Spend up to ${BUDGET} credits on 3 token. Tokens cost 25, 15, 10 or 5 credits, by how often they were picked last round. Your score is their combined % move.`}
             </p>
           </div>
           <LockTile open={open} soon={soon} remaining={data.round.lockTs - now} />
@@ -225,8 +225,8 @@ function JoinRound({ params }: { params: JoinParams }) {
             <div className="empty-icon">
               <Icon name="ticket" large />
             </div>
-            <h2>No apps listed for round #{params.roundId.toString()}</h2>
-            <p>The app list is set when the round opens.</p>
+            <h2>No tokens listed for round #{params.roundId.toString()}</h2>
+            <p>The token list is set when the round opens.</p>
             <Link className="btn btn-secondary btn-lg" to="/">
               Back to the lobby
             </Link>
@@ -279,7 +279,7 @@ function reportTxError(err: unknown, saving: boolean, toast: ReturnType<typeof u
   const messages: Record<string, string> = {
     RoundNotOpen: "This round just locked. Joining reopens with the next round.",
     OverBudget: `Those picks cost more than ${BUDGET} credits. Swap one and try again.`,
-    DuplicatePick: "Pick 3 different apps.",
+    DuplicatePick: "Pick 3 different tokens.",
     InvalidPick: "One of your picks isn’t in this round’s list. Reload and pick again.",
     NameTooLong: `That name is over ${NAME_MAX_BYTES} bytes. Shorten it.`,
     StaleTable: "Tables kept filling up while you signed. Try again.",

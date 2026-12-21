@@ -165,7 +165,7 @@ export function Entries() {
             <h2>{tab === "active" ? "No seats yet" : "Nothing here yet"}</h2>
             <p>
               {tab === "active"
-                ? "Pick 3 apps and pull up a seat. Your entries show here until they pay out."
+                ? "Pick 3 tokens and pull up a seat. Your entries show here until they pay out."
                 : "Finished rounds land here once they pay out."}
             </p>
             {tab === "active" && (

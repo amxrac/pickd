@@ -39,7 +39,7 @@ export function AppGrid({ apps, picks, flat, readOnly, whyNot, onToggle }: Props
     <section aria-labelledby="apps-heading">
       <div className={s.head}>
         <h2 id="apps-heading">
-          Apps this round <span className="num t-sub">{apps.length}</span>
+          Tokens this round <span className="num t-sub">{apps.length}</span>
         </h2>
         <div className={s.seg} role="group" aria-label="Sort apps">
           <button aria-pressed={sort === "popular"} onClick={() => setSort("popular")}>
@@ -54,7 +54,7 @@ export function AppGrid({ apps, picks, flat, readOnly, whyNot, onToggle }: Props
       {flat && (
         <p className={s.flatNote}>
           <span className="badge b-neutral num">{apps[0]?.cost} cr</span>
-          Every app costs the same this round.
+          Every token costs the same this round.
         </p>
       )}
 

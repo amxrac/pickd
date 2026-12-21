@@ -125,17 +125,17 @@ export const FAQ: FaqGroup[] = [
           <>
             No. Your score is purely the price changes: each pick capped at {num("±100%")}, and the boosted app counts ×2
             only if it ends up. Credits only matter indirectly: they stop everyone from picking the three most popular
-            apps.
+            tokens.
           </>
         ),
       },
       {
         id: "app-costs",
-        q: "Why do apps cost different amounts?",
+        q: "Why do tokens cost different amounts?",
         a: (
           <>
-            Costs come from last round’s picks: the most-picked {num("20%")} of apps cost {num("25")}, the next{" "}
-            {num("30%")} cost {num("15")}, the next {num("30%")} cost {num("10")}, and the rest cost {num("5")}. Apps nobody
+            Costs come from last round’s picks: the most-picked {num("20%")} of tokens cost {num("25")}, the next{" "}
+            {num("30%")} cost {num("15")}, the next {num("30%")} cost {num("10")}, and the rest cost {num("5")}. Tokens nobody
             picked cost {num("5")}. If last round had no picks, every app costs {num("10")}.
           </>
         ),

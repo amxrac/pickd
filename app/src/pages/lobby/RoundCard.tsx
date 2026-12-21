@@ -55,7 +55,7 @@ export function RoundCard({ series, data, phase, now, canOpenRounds, startState,
   const stuck = phase === "locking" && now - open.lockTs >= KEEPER_GRACE_SECS
   const badge = BADGES[phase]
   const notes: Record<Exclude<Phase, "none">, string> = {
-    open: "Pick 3 apps within 50 credits. Your picks stay editable until lock.",
+    open: "Pick 3 tokens within 50 credits. Your picks stay editable until lock.",
     soon: "Picks become read-only at lock. Tables with fewer than 2 players are refunded in full.",
     locking: "Picks are locked. The round goes live once it’s locked on-chain.",
   }

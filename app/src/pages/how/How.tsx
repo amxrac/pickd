@@ -100,10 +100,10 @@ export function How() {
         </Step>
         <Step
           n={3}
-          title={`Pick ${PICKS_PER_ENTRY} apps`}
+          title={`Pick ${PICKS_PER_ENTRY} tokens`}
           text={
             <>
-              Spend up to <span className="num">{BUDGET}</span> credits. Apps picked most last round cost the most.
+              Spend up to <span className="num">{BUDGET}</span> credits. Tokens picked most last round cost the most.
             </>
           }
         >

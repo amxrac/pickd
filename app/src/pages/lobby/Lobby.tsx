@@ -57,7 +57,7 @@ export function Lobby() {
             <span className="sr-only">Lobby: </span>Pull up a <span className={s.seat}>seat.</span>
           </h1>
           <p className={s.sub}>
-            Pick 3 crypto apps. Score on how their prices move. Top score at your table takes the pot. See{" "}
+            Pick 3 Solana tokens. Score on how their prices move. Top score at your table takes the pot. See{" "}
             <Link to="/how">how it works</Link>
           </p>
         </div>

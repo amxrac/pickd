@@ -73,7 +73,7 @@ async function main() {
   console.log("pending_authority:", cfg.pendingAuthority?.toBase58() ?? "-");
   console.log("usdc_mint:        ", cfg.usdcMint.toBase58());
   console.log("editing:          ", cfg.editing);
-  console.log("apps:             ", cfg.apps.length);
+  console.log("tokens:             ", cfg.apps.length);
 
   console.log("keeper:           ", cfg.keeper.toBase58());
   const keeperSol = await provider.connection.getBalance(cfg.keeper);
@@ -146,7 +146,7 @@ async function printRound(
   console.log("boosted:   ", round.boosted ?? "-");
   console.log("open_table:", round.openTable.join(", "));
   console.log("playable:  ", round.playableTables.toString());
-  console.log("apps (idx cost picks start last end last_price_ts):");
+  console.log("tokens (idx cost picks start last end last_price_ts):");
   round.apps.forEach((a, i) => {
     const boost = round.boosted === i ? " *boost" : "";
     console.log(
