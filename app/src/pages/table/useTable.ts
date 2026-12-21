@@ -16,7 +16,7 @@ import {
 } from "../../solana/accounts";
 import { baseConnection, erConnection } from "../../solana/connections";
 
-export type Origin = "lobby" | "entries";
+export type Origin = "lobby" | "entries" | "notifications";
 export type TableParams = {
   series: number;
   roundId: bigint;
@@ -44,7 +44,10 @@ export function parseTableParams(params: URLSearchParams): TableParams | null {
     roundId: BigInt(round),
     league,
     index: n,
-    from: params.get("from") === "entries" ? "entries" : "lobby",
+    from:
+      (["entries", "notifications"] as const).find(
+        (o) => o === params.get("from"),
+      ) ?? "lobby",
   };
 }
 

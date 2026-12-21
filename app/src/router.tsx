@@ -7,6 +7,7 @@ import { RouteError } from './pages/RouteError'
 import { LiveTable } from './pages/table/LiveTable'
 import { Entries } from './pages/entries/Entries'
 import { Leaderboard } from './pages/leaderboard/Leaderboard'
+import { Notifications } from './pages/notifications/Notifications'
 
 export const router = createBrowserRouter([
   {
@@ -20,6 +21,7 @@ export const router = createBrowserRouter([
           { path: 'table', element: <LiveTable /> },
           { path: 'leaderboard', element: <Leaderboard /> },
           { path: 'entries', element: <Entries /> },
+          { path: 'notifications', element: <Notifications /> },
           { path: '*', element: <NotFound /> },
         ],
       },

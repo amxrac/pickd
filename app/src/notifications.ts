@@ -2,6 +2,8 @@ import { useWallet } from "@solana/wallet-adapter-react";
 import { skipToken, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
 import { config } from "./config";
+import { PublicKey } from "@solana/web3.js";
+import { SERIES } from "./constants";
 
 export type NotificationEvent = {
   id: number;
@@ -25,7 +27,36 @@ async function fetchNotifications(
   if (!res.ok)
     throw new Error(`GET /notifications ${res.status}: ${await res.text()}`);
   const body = (await res.json()) as { events: NotificationEvent[] };
-  return body.events;
+  return body.events.filter((e) => {
+    const ok = isValidEvent(e);
+    if (!ok) console.error("dropped malformed notification", e);
+    return ok;
+  });
+}
+
+const TYPES = new Set(["results", "paid", "refunded"]);
+
+function isAddress(value: string): boolean {
+  try {
+    new PublicKey(value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function isValidEvent(e: NotificationEvent): boolean {
+  return (
+    Number.isSafeInteger(e.id) &&
+    TYPES.has(e.type) &&
+    Number.isSafeInteger(e.series) &&
+    e.series >= 0 &&
+    e.series < SERIES.length &&
+    Number.isSafeInteger(e.round_id) &&
+    isAddress(e.table_addr) &&
+    (e.amount === null || /^\d+$/.test(e.amount)) &&
+    Number.isSafeInteger(e.created_at)
+  );
 }
 
 const seenKey = (wallet: string) => `pickd:notifications-seen:${wallet}`;
@@ -63,7 +94,12 @@ export function useNotifications() {
   const queryClient = useQueryClient();
   const queryKey = ["notifications", wallet];
 
-  const { data: events } = useQuery({
+  const {
+    data: events,
+    isPending,
+    error,
+    refetch,
+  } = useQuery({
     queryKey,
     refetchInterval: POLL_MS,
     queryFn: wallet
@@ -86,7 +122,7 @@ export function useNotifications() {
 
   const unread = events?.filter((e) => e.id > lastSeen).length;
 
-  return { events, unread, lastSeen, wallet };
+  return { events, unread, lastSeen, wallet, isPending, error, refetch };
 }
 
 export function notificationsLabel(unread: number | undefined): string {

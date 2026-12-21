@@ -155,8 +155,7 @@ export function EntryPanel(p: Props) {
               <b className="num">{formatFee(info.fee)}</b>.{" "}
               <a href={FAUCETS.usdc} target="_blank" rel="noopener noreferrer">
                 Get test USDC
-              </a>{" "}
-              or pick a cheaper league.
+              </a>
             </span>
           </div>
         )}

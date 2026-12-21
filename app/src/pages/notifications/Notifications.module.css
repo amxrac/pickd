@@ -1,0 +1,265 @@
+.hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 24px;
+  flex-wrap: wrap;
+}
+
+.eyebrow {
+  margin-bottom: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-ink-subtle);
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(40px, 1.4rem + 3.4vw, 60px);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  color: var(--c-ink-strong);
+}
+
+.lean {
+  display: inline-block;
+  color: var(--c-accent-text);
+  transform: skewX(-10deg);
+  transform-origin: bottom;
+}
+
+.sub {
+  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--c-ink-subtle);
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: var(--r-full);
+  background: var(--c-accent-soft);
+  color: var(--c-on-accent-soft);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.pill i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--c-accent);
+}
+
+.hero,
+.list {
+  width: 100%;
+  max-width: 800px;
+  margin-inline: auto;
+}
+
+.list {
+  margin-top: 32px;
+}
+
+.stale {
+  margin: 0 0 8px 4px;
+  font-size: 12px;
+  color: var(--c-ink-subtle);
+}
+
+.group + .group {
+  margin-top: 24px;
+}
+
+.groupLabel {
+  margin: 0 0 8px 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-ink-subtle);
+}
+
+.card {
+  padding: 0;
+  overflow: hidden;
+}
+
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  min-height: 72px;
+  padding: 14px 16px;
+  background: var(--c-card);
+  color: inherit;
+  text-decoration: none;
+}
+
+.row + .row {
+  border-top: 1px solid var(--c-divider);
+}
+
+@media (hover: hover) {
+  a.row:hover {
+    background: var(--c-well);
+  }
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: -2px;
+}
+
+.row.isNew {
+  background: color-mix(in srgb, var(--c-accent-soft) 55%, var(--c-card));
+}
+
+.row.isNew::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--c-accent);
+}
+
+.tile {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-lg);
+  display: grid;
+  place-items: center;
+}
+
+.up .tile {
+  background: var(--c-success-fill);
+  color: var(--c-on-success);
+}
+
+.accent .tile {
+  background: var(--c-accent-soft);
+  color: var(--c-on-accent-soft);
+}
+
+.gold .tile {
+  background: color-mix(in srgb, var(--c-tier-gold) 18%, transparent);
+  color: var(--c-ink-strong);
+}
+
+.text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.rowTitle {
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--c-ink-strong);
+}
+
+.isNew .rowTitle {
+  font-weight: 500;
+}
+
+.detail {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--c-ink-subtle);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--c-ink-subtle);
+}
+
+.time {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c-accent);
+}
+
+.dot.off {
+  background: transparent;
+}
+
+.chev {
+  display: inline-flex;
+  opacity: 0.6;
+}
+
+.skIcon {
+  width: 40px;
+  height: 40px;
+}
+
+.skTitle {
+  width: 60%;
+  height: 16px;
+}
+
+.skSub {
+  width: 40%;
+  height: 12px;
+  margin-top: 6px;
+}
+
+.skTime {
+  width: 36px;
+  height: 12px;
+}
+
+@container app (max-width: 640px) {
+  .row {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    gap: 12px;
+    padding: 12px;
+  }
+
+  .tile {
+    width: 36px;
+    height: 36px;
+  }
+
+  .detail {
+    white-space: normal;
+  }
+
+  .chev {
+    display: none;
+  }
+
+  .markAll {
+    width: 100%;
+  }
+
+  .list {
+    margin-top: 20px;
+  }
+}

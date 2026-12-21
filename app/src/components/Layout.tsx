@@ -3,6 +3,7 @@ import { Footer } from './Footer'
 import { Header } from './Header'
 import { TabBar } from './TabBar'
 import s from './Layout.module.css'
+import { NotificationAlerts } from './NotificationAlerts'
 
 export function Layout() {
   return (
@@ -16,6 +17,7 @@ export function Layout() {
       </main>
       <Footer />
       <TabBar />
+      <NotificationAlerts />
       <ScrollRestoration />
     </div>
   )

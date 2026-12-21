@@ -53,7 +53,12 @@ function TableScreen({ params }: { params: TableParams }) {
   }, [error])
 
   const series = SERIES[params.series]
-  const back = params.from === "entries" ? { to: "/entries", label: "My entries" } : { to: `/?series=${series.key}`, label: "Lobby" }
+  const back =
+    params.from === 'entries'
+      ? { to: '/entries', label: 'My entries' }
+      : params.from === 'notifications'
+        ? { to: '/notifications', label: 'Notifications' }
+        : { to: `/?series=${series.key}`, label: 'Lobby' };
 
   let body
   if (roundQuery.isPending || tableQuery.isPending) body = <TableSkeleton />

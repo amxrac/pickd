@@ -127,6 +127,7 @@ export function decodeRound(address: PublicKey, data: Buffer): Round {
 
 export type Table = {
   address: PublicKey;
+  league: number;
   index: number;
   players: PublicKey[];
   names: string[];
@@ -143,6 +144,7 @@ export function decodeTable(address: PublicKey, data: Buffer): Table {
   const raw = coder.decode<Raw["tableAccount"]>("tableAccount", data);
   return {
     address,
+    league: raw.preset,
     index: raw.index,
     players: raw.players,
     names: raw.names.map((bytes) =>

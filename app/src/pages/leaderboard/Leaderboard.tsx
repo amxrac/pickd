@@ -23,13 +23,13 @@ const hue = (a: string) => [...a].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`
 
 export function Leaderboard() {
-  const { publicKey, connecting } = useWallet()
+  const { publicKey, wallet } = useWallet()
   const { setVisible } = useWalletModal()
   const [params, setParams] = useSearchParams()
   const mine = useMyLeagueStats(publicKey)
 
   const fromUrl = LEAGUES.findIndex((l) => l.key === params.get("league"))
-  const choosing = fromUrl < 0 && (connecting || (publicKey !== null && mine.isPending))
+  const choosing = fromUrl < 0 && (publicKey ? mine.isPending : wallet !== null)
   const league = fromUrl >= 0 ? fromUrl : defaultLeague(mine.data)
   const info = LEAGUES[league]
 
