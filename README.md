@@ -38,7 +38,7 @@ Players are ranked within each league by rating: (wins + 1) ÷ (tables + 5). Thi
 
 ## Live demo flow
 
-1. Get devnet SOL ([faucet.solana.com](https://faucet.solana.com)) and test USDC ([faucet.circle.com](https://faucet.circle.com), Solana Devnet).
+1. Get devnet SOL from a [faucet](https://faucet.solana.com) and test USDC from Circle's [faucet](https://faucet.circle.com) (Solana Devnet).
 2. Open the app, select the **Sprint** series and join a league table. Join the same table with a second wallet so the round has two players.
 3. Change a pick before lock: no wallet popup (quick edits are enabled via a session key).
 4. At lock, open the table. Prices start updating live, and the boost is revealed.
