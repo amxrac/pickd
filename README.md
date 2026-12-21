@@ -1,13 +1,15 @@
 # Pickd
 
-Fantasy contests on Solana tokens. Join a table, draft 3 tokens within a credit budget, and score on their live price moves. The top score at the table takes the pot. Results are settled on-chain and payouts are sent automatically.
+Fantasy contests built around Solana tokens. Join a table, draft 3 tokens within a credit budget, and score on their live price moves. The top score at the table takes the pot. Results are settled on-chain and payouts are sent automatically.
 
 
 ![Pickd lobby](docs/pickd-lobby.png)
 
 
 **Try it:** https://pickd-app.pages.dev 
+
 **Program ID:** [`C8Vv2PrJ5gv9bTJHPtFpBSmGhhHeCgQCTj5ZH4Z6zCqm`](https://explorer.solana.com/address/C8Vv2PrJ5gv9bTJHPtFpBSmGhhHeCgQCTj5ZH4Z6zCqm?cluster=devnet)
+
 **Keeper health:** https://pickd-api.amxra.workers.dev/health
 
 > Devnet only. Pots use test USDC with no real value.
