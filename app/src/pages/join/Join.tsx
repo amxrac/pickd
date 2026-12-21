@@ -130,10 +130,9 @@ function JoinRound({ params }: { params: JoinParams }) {
         const missing = PICKS_PER_ENTRY - picks.length
         let reason: string | null = null
         if (missing > 0 && picks.length > 0) reason = `Pick ${missing} more app${missing > 1 ? "s" : ""}.`
-        else if (unchanged) reason = "No changes to save."
         cta = {
           kind: "submit",
-          label: mine ? "Save picks" : "Join table",
+          label: mine ? (unchanged ? "Saved" : "Save picks") : "Join table",
           reason,
           disabled: missing > 0 || unchanged || lowBalance,
         }

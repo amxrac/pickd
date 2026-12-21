@@ -5,6 +5,7 @@ import { Lobby } from './pages/lobby/Lobby'
 import { NotFound } from './pages/NotFound'
 import { RouteError } from './pages/RouteError'
 import { LiveTable } from './pages/table/LiveTable'
+import { Entries } from './pages/entries/Entries'
 
 export const router = createBrowserRouter([
   {
@@ -16,6 +17,7 @@ export const router = createBrowserRouter([
           { index: true, element: <Lobby /> },
           { path: 'join', element: <Join /> },
           { path: 'table', element: <LiveTable /> },
+          { path: 'entries', element: <Entries /> },
           { path: '*', element: <NotFound /> },
         ],
       },

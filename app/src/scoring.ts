@@ -33,8 +33,16 @@ export const isCapped = (changeBps: bigint) =>
 
 const MINUS = "\u2212";
 
+const tenths = (bps: bigint) => bps / 10n;
 export function formatBps(bps: bigint): string {
-  if (bps === 0n) return "0.0%";
+  if (tenths(bps) === 0n) return "0.0%";
   const abs = bps < 0n ? -bps : bps;
   return `${bps < 0n ? MINUS : "+"}${abs / 100n}.${(abs % 100n) / 10n}%`;
+}
+
+export function bpsTone(bps: bigint): "t-up" | "t-down" | "t-sub" {
+  const t = tenths(bps);
+  if (t > 0n) return "t-up";
+  if (t < 0n) return "t-down";
+  return "t-sub";
 }

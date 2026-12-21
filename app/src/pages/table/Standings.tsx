@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react"
 import { Icon } from "../../components/Icon"
 import { Usdc } from "../../components/Usdc"
 import { SEATS } from "../../constants"
-import { formatBps } from "../../scoring"
+import { bpsTone, formatBps } from "../../scoring"
 import type { PickView, PlayerRow, View } from "./view"
 import s from "./Standings.module.css"
 
@@ -59,7 +59,7 @@ function Row({ row, view, move }: { row: PlayerRow; view: View; move: number }) 
         ))}
       </div>
       <div className={s.score}>
-        <span className={`num ${s.scoreV} ${row.score !== null && row.score < 0n ? "t-down" : ""}`} title={row.score === null ? undefined : `${row.score} bps`}>
+        <span className={`num ${s.scoreV} ${row.score !== null && bpsTone(row.score) === "t-down" ? "t-down" : ""}`} title={row.score === null ? undefined : `${row.score} bps`}>
           {row.score === null ? "—" : formatBps(row.score)}
         </span>
         <Payout row={row} view={view} />
@@ -151,7 +151,7 @@ export function TickValue({ bps }: { bps: bigint }) {
     setPrev(bps)
     setDir(bps > prev ? "up" : "down")
   }
-  const color = bps < 0n ? "t-down" : bps > 0n ? "t-up" : "t-sub"
+  const color = bpsTone(bps)
   const flash = dir === "up" ? s.tickUp : dir === "down" ? s.tickDown : ""
   return (
     <span key={bps.toString()} className={`num ${s.value} ${color} ${flash}`} title={`${bps} bps`}>
