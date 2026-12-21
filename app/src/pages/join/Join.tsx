@@ -6,7 +6,7 @@ import { ConnectDialog } from "../../components/ConnectDialog"
 import { Icon } from "../../components/Icon"
 import { useToast } from "../../components/toast-context"
 import { BUDGET, FAUCETS, LEAGUES, NAME_MAX_BYTES, PICKS_PER_ENTRY, SERIES } from "../../constants"
-import { formatClock, formatFee, formatUsdc, spokenDuration } from "../../format"
+import { formatClock, formatFee, spokenDuration } from "../../format"
 import { classifyTxError } from "../../solana/errors"
 import { explorerTx } from "../../solana/explorer"
 import { useNow } from "../../useNow"
@@ -126,15 +126,18 @@ function JoinRound({ params }: { params: JoinParams }) {
   if (!open) cta = { kind: "locked" }
   else if (tx.kind !== "idle") cta = { kind: "busy", label: busyLabel(tx) }
   else if (!wallet) cta = { kind: "connect" }
-  else {
-    const missing = PICKS_PER_ENTRY - picks.length
-    let reason: string | null = null
-    if (missing > 0) reason = `Pick ${missing} more app${missing > 1 ? "s" : ""}.`
-    else if (unchanged) reason = "No changes to save."
-    else if (lowBalance && data.balance !== null)
-      reason = `Your balance is ${formatUsdc(data.balance)} tUSDC. ${league.name} needs ${formatFee(league.fee)}.`
-    cta = { kind: "submit", label: mine ? "Save picks" : `Join ${league.name} · ${formatFee(league.fee)} tUSDC`, reason }
-  }
+    else {
+        const missing = PICKS_PER_ENTRY - picks.length
+        let reason: string | null = null
+        if (missing > 0 && picks.length > 0) reason = `Pick ${missing} more app${missing > 1 ? "s" : ""}.`
+        else if (unchanged) reason = "No changes to save."
+        cta = {
+          kind: "submit",
+          label: mine ? "Save picks" : "Join table",
+          reason,
+          disabled: missing > 0 || unchanged || lowBalance,
+        }
+      }
 
   let hint: string | null = null
   if (open && mine) hint = hasSession(data.round.address) ? "Quick edits on until lock" : "Each save asks your wallet to approve"
@@ -150,7 +153,7 @@ function JoinRound({ params }: { params: JoinParams }) {
         })
       } else {
         const { signature, tableIndex } = await join(data, picks, name)
-        toast.show(`You’re in. ${league.name} · table ${tableIndex + 1}.`, "check", {
+        toast.show(`You’re in. ${league.name}${tableIndex > 0 ? ` · table ${tableIndex + 1}` : ""}.`, "check", {
           href: explorerTx(signature),
           label: "View on Explorer",
         })
@@ -295,7 +298,6 @@ function Banners({
   params,
   tx,
   open,
-  session,
 }: {
   data: JoinData
   params: JoinParams
@@ -366,10 +368,10 @@ function Banners({
         <Icon name="seat" />
         <div>
           <b>
-            You’re in · {league.name} · table <span className="num">{mine.table.index + 1}</span>.
+            You’re in · {league.name}
+            {mine.table.index > 0 && <> · table <span className="num">{mine.table.index + 1}</span></>}.
           </b>{" "}
-          Change picks until lock.{" "}
-          {session ? "Saves need no wallet popup." : "Each save asks your wallet to approve."}
+          You can edit your picks until they lock.
         </div>
       </div>,
     )

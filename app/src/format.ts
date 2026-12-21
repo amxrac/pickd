@@ -44,3 +44,6 @@ export function localTime(unixSecs: number): string {
     minute: "2-digit",
   });
 }
+
+export const tableLabel = (index: number) =>
+  index > 0 ? `Table ${index + 1} · ` : "";

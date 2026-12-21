@@ -1,7 +1,7 @@
 import { Icon } from "../../components/Icon"
 import { Usdc } from "../../components/Usdc"
 import { BUDGET, FAUCETS, LEAGUES, NAME_MAX_BYTES, PICKS_PER_ENTRY, SEATS, SESSION_TOP_UP_LAMPORTS } from "../../constants"
-import { formatFee, formatUsdc } from "../../format"
+import { formatFee, formatUsdc, tableLabel } from "../../format"
 import type { Table } from "../../solana/accounts"
 import type { AppView } from "./AppGrid"
 import type { MyEntry } from "./useJoin"
@@ -11,7 +11,7 @@ export type Cta =
   | { kind: "locked" }
   | { kind: "busy"; label: string }
   | { kind: "connect" }
-  | { kind: "submit"; label: string; reason: string | null }
+  | { kind: "submit"; label: string; reason: string | null; disabled: boolean }
 
 type Props = {
   league: number
@@ -49,8 +49,10 @@ export function EntryPanel(p: Props) {
           <div>
             <b>{info.name}</b>
             <span className={s.sub}>
-              Table <span className="num">{p.tableIndex + 1}</span> · <span className="num">{filled}</span> of{" "}
-              <span className="num">{SEATS}</span> seats{p.mine ? " · you’re in" : ""}
+              {/* Changed: table number only when the league has more than one table */}
+              {tableLabel(p.tableIndex)}
+              <span className="num">{filled}</span> of <span className="num">{SEATS}</span> seats
+              {p.mine ? " · you’re in" : ""}
             </span>
           </div>
           <span role="img" aria-label={p.mine ? "Your seat is taken" : "Your seat, waiting for you"}>
@@ -282,9 +284,9 @@ function CtaButton({
         <>
           <button
             className="btn btn-primary btn-lg btn-block"
-            aria-disabled={cta.reason ? "true" : undefined}
+            aria-disabled={cta.disabled ? "true" : undefined}
             aria-describedby={cta.reason ? reasonId : undefined}
-            onClick={cta.reason ? undefined : onSubmit}
+            onClick={cta.disabled ? undefined : onSubmit}
           >
             {cta.label}
           </button>

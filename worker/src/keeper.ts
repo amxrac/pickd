@@ -53,6 +53,7 @@ const TICK_STALE_SECS = 30n;
 const PAYOUTS_PER_TX = 3;
 const MAX_SENDS = 6;
 const SEND_GAP_MS = 1100;
+const DELEGATION_SETTLE_MS = 4_000;
 
 const TABLE_DISC = getBase58Decoder().decode(getTableAccountDiscriminatorBytes()) as Base58EncodedBytes;
 const ENTRY_DISC = getBase58Decoder().decode(getEntryAccountDiscriminatorBytes()) as Base58EncodedBytes;
@@ -317,7 +318,39 @@ export async function tick(env: Env): Promise<KeeperResult> {
 
 		if (status === RoundStatus.Locked) {
 			if (now < graceEnd) {
-				await send(`delegate ${label}`, [await getDelegateRoundInstructionAsync({ payer: keeper, roundAccount: roundAddr, series, id })]);
+				const sig = await send(
+					`delegate ${label}`,
+					[await getDelegateRoundInstructionAsync({ payer: keeper, roundAccount: roundAddr, series, id })],
+					rpc,
+					{ confirm: true },
+				);
+				if (sig && !capped()) {
+					await sleep(DELEGATION_SETTLE_MS);
+					const live = await fetchRound(er, roundAddr);
+					if (live && live.data.status === RoundStatus.Delegated) {
+						const feeds = live.data.apps.map((a) => a.feed);
+						const start = await getStartRoundInstructionAsync({
+							payer: keeper,
+							roundAccount: roundAddr,
+							oracleQueue: ER_VRF_QUEUE,
+							programIdentity: await programIdentityPda(),
+							series,
+							id,
+						});
+						const ticks = await getScheduleTicksInstructionAsync({
+							magicProgram: MAGIC_PROGRAM,
+							payer: keeper,
+							roundAccount: roundAddr,
+							program: PROGRAM_ID,
+							series,
+							id,
+						});
+						await send(`start+ticks ${label}`, [withRemaining(start, feeds), withRemaining(ticks, feeds)], er, {
+							skipPreflight: true,
+							confirm: true,
+						});
+					}
+				}
 			} else {
 				await send(`abort ${label}`, [await getAbortRoundInstructionAsync({ roundAccount: roundAddr, series, id })]);
 			}

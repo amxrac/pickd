@@ -7,6 +7,7 @@ import { LEAGUES, SEATS, SERIES } from "../../constants"
 import type { Entry, Round, Table } from "../../solana/accounts"
 import type { Phase } from "./useLobby"
 import s from "./LeagueCard.module.css"
+import { tableLabel } from "../../format"
 
 type Props = {
   series: number
@@ -40,7 +41,7 @@ export function LeagueCard({ series, league, round, phase, table, myEntry, playe
     status = (
       <span className={`${s.t2} ${s.warn}`}>
         <Icon name="alert" />
-        Needs 1 more player. Refunded in full if no one joins by lock.
+        Needs one more player to start.
       </span>
     )
   } else if (filled === SEATS) {
@@ -121,8 +122,8 @@ export function LeagueCard({ series, league, round, phase, table, myEntry, playe
         </div>
         <div className={s.table}>
           <span className={s.t1}>
-            Table <span className="num">{tableIndex + 1}</span> · <span className="num">{filled}</span> of{" "}
-            <span className="num">{SEATS}</span> seats
+            {tableLabel(tableIndex)}
+            <span className="num">{filled}</span> of <span className="num">{SEATS}</span> seats
           </span>
           {status}
         </div>

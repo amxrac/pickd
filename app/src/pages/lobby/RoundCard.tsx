@@ -171,7 +171,7 @@ function StartButton({
 
 function LiveStrip({ series, data, now }: { series: number; data: LobbySeries; now: number }) {
   const live = data.live
-    if (!live || live.status === "settled") return null
+  if (!live || live.status === "settled" || live.status === "refundable" || live.status === "aborted") return null
 
   const id = `#${live.id}`
   let text: string
@@ -181,10 +181,6 @@ function LiveStrip({ series, data, now }: { series: number; data: LobbySeries; n
       break
     case "ended":
       text = `Round ${id} ended · payouts and refunds are sent automatically`
-      break
-    case "refundable":
-    case "aborted":
-      text = `Round ${id} didn’t run · entries are refunded automatically`
       break
     default:
       text = `Round ${id} is starting`

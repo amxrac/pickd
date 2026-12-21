@@ -1,7 +1,7 @@
 export type IconName =
   | 'bell' | 'timer' | 'sun' | 'moon' | 'clock' | 'lock' | 'msg' | 'info' | 'alert'
   | 'check' | 'refresh' | 'eye' | 'zap' | 'up' | 'down' | 'trophy' | 'ticket' | 'home' | 'chev'
-  | 'wallet' | 'book' | 'play' | 'copy' | 'external' | 'logout' | 'x' | 'left' | 'seat'
+  | 'wallet' | 'book' | 'play' | 'copy' | 'external' | 'logout' | 'x' | 'left' | 'seat'| 'pause' | 'link' | 'cap'
 
 export function Icon({ name, large = false }: { name: IconName; large?: boolean }) {
   return (

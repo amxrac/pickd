@@ -5,6 +5,7 @@ import { Icon } from './Icon'
 import { UnreadCount } from './UnreadCount'
 import { WalletButton } from './WalletButton'
 import s from './Header.module.css'
+import { SectionLink } from './SectionLink'
 
 export function Header() {
   const { theme, toggle } = useTheme()
@@ -18,10 +19,15 @@ export function Header() {
           pickd<i aria-hidden="true">.</i>
         </Link>
         <nav className={s.nav} aria-label="Main">
-          <NavLink to="/" end>
+          <SectionLink to="/" section="lobby" end>
+            <Icon name="home" large />
             Lobby
-          </NavLink>
-          <NavLink to="/entries">My entries</NavLink>
+          </SectionLink>
+          <SectionLink to="/entries" section="entries">
+            <Icon name="ticket" large />
+            <span aria-hidden="true">Entries</span>
+            <span className="sr-only">My entries</span>
+          </SectionLink>
           <NavLink to="/leaderboard">Leaderboard</NavLink>
           <NavLink to="/how">How it works</NavLink>
         </nav>

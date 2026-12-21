@@ -7,6 +7,7 @@ type SeriesInfo = {
   timing: string;
   joinSecs: number;
   soonSecs: number;
+  staleSecs: number;
 };
 
 export const SERIES = [
@@ -17,6 +18,7 @@ export const SERIES = [
     timing: "Join within 10 min · scored over the next 10 min",
     joinSecs: 600,
     soonSecs: 60,
+    staleSecs: 30,
   },
   {
     key: "hourly",
@@ -25,6 +27,7 @@ export const SERIES = [
     timing: "Join within the hour · scored over the next hour",
     joinSecs: 3_600,
     soonSecs: 300,
+    staleSecs: 60,
   },
   {
     key: "daily",
@@ -33,6 +36,7 @@ export const SERIES = [
     timing: "Join today · scored over the next 24 h",
     joinSecs: 86_400,
     soonSecs: 300,
+    staleSecs: 120,
   },
 ] as const satisfies readonly SeriesInfo[];
 
@@ -57,6 +61,7 @@ export const LEAGUES = [
 export type LeagueKey = (typeof LEAGUES)[number]["key"];
 
 export const SEATS = 5;
+export const MIN_PLAYERS = 2;
 export const PICKS_PER_ENTRY = 3;
 export const BUDGET = 50;
 export const NAME_MAX_BYTES = 32;

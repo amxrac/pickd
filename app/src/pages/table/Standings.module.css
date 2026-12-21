@@ -1,0 +1,290 @@
+.head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.head h2 {
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--c-ink-strong);
+}
+
+.head span {
+  font-size: 12px;
+  color: var(--c-ink-subtle);
+}
+
+.list {
+  overflow: hidden;
+  position: relative;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 44px minmax(120px, 160px) minmax(0, 1fr) 112px;
+  gap: 16px;
+  align-items: center;
+  padding: 12px 16px;
+  min-height: 72px;
+  position: relative;
+  background: var(--c-card);
+}
+
+.row + .row {
+  border-top: 1px solid var(--c-divider);
+}
+
+.you {
+  background: var(--c-accent-soft);
+}
+
+.you::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--c-accent);
+}
+
+.win .scoreV {
+  color: var(--c-on-success);
+}
+
+.dim {
+  opacity: 0.6;
+}
+
+.rank {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.rankN {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 22px;
+  line-height: 24px;
+  color: var(--c-ink-strong);
+}
+
+.first {
+  color: var(--c-accent-text);
+}
+
+.move {
+  display: flex;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 500;
+  gap: 1px;
+}
+
+.move :global(.i) {
+  width: 12px;
+  height: 12px;
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.who b {
+  font-weight: 500;
+  color: var(--c-ink-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.who :global(.badge) {
+  align-self: flex-start;
+}
+
+.picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 8px 0 4px;
+  border-radius: var(--r-md);
+  background: var(--c-well);
+  border: 1px solid var(--c-divider);
+  font-size: 13px;
+  color: var(--c-ink-strong);
+  white-space: nowrap;
+}
+
+.you .pick {
+  background: var(--c-card);
+}
+
+.pickBoost {
+  border-color: color-mix(in srgb, var(--c-boost) 45%, transparent);
+  background: var(--c-boost-soft) !important;
+}
+
+.pickStale {
+  border-style: dashed;
+}
+
+.mark {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  font-size: 8px;
+  font-weight: 500;
+  color: #fff;
+  flex: none;
+}
+
+.value {
+  font-size: 12px;
+  border-radius: 4px;
+  padding: 0 2px;
+}
+
+.note {
+  font-size: 11px;
+  color: var(--c-ink-subtle);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.note :global(.i) {
+  width: 12px;
+  height: 12px;
+}
+
+.boostTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--r-xs);
+  background: var(--c-boost);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 500;
+  font-family: var(--font-mono);
+}
+
+.boostDown {
+  background: transparent;
+  color: var(--c-on-boost-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c-boost) 45%, transparent);
+  font-family: var(--font-sans);
+}
+
+.boostTag :global(.i) {
+  width: 10px;
+  height: 10px;
+  fill: currentColor;
+  stroke: none;
+}
+
+.score {
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.scoreV {
+  font-size: 20px;
+  line-height: 24px;
+  color: var(--c-ink-strong);
+}
+
+.po {
+  font-size: 12px;
+  color: var(--c-ink-subtle);
+}
+
+.poWin {
+  color: var(--c-on-success);
+  font-weight: 500;
+}
+
+.openSeat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 0 16px;
+  border-top: 1px dashed var(--c-line);
+  color: var(--c-ink-subtle);
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tickUp {
+    animation: tick-up 700ms var(--ease-out) 1;
+  }
+  .tickDown {
+    animation: tick-down 700ms var(--ease-out) 1;
+  }
+}
+
+@keyframes tick-up {
+  from {
+    background: color-mix(in srgb, var(--c-up) 25%, transparent);
+  }
+  to {
+    background: transparent;
+  }
+}
+
+@keyframes tick-down {
+  from {
+    background: color-mix(in srgb, var(--c-down) 25%, transparent);
+  }
+  to {
+    background: transparent;
+  }
+}
+
+@container app (max-width: 760px) {
+  .row {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'rk who score'
+      'rk picks picks';
+    gap: 8px 12px;
+  }
+  .rank {
+    grid-area: rk;
+    align-self: start;
+  }
+  .who {
+    grid-area: who;
+  }
+  .picks {
+    grid-area: picks;
+  }
+  .score {
+    grid-area: score;
+  }
+}

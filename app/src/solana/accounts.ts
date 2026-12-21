@@ -85,6 +85,10 @@ export type RoundStatus =
 export type RoundApp = {
   mint: PublicKey;
   cost: number;
+  startPrice: bigint;
+  lastPrice: bigint;
+  lastPriceTs: number;
+  endPrice: bigint;
 };
 
 export type Round = {
@@ -95,6 +99,7 @@ export type Round = {
   status: RoundStatus;
   openTable: number[];
   apps: RoundApp[];
+  boosted: number | null;
 };
 
 export function decodeRound(address: PublicKey, data: Buffer): Round {
@@ -106,7 +111,15 @@ export function decodeRound(address: PublicKey, data: Buffer): Round {
     endTs: raw.endTs.toNumber(),
     status: Object.keys(raw.status)[0] as RoundStatus,
     openTable: raw.openTable,
-    apps: raw.apps.map((a) => ({ mint: a.mint, cost: a.cost })),
+    apps: raw.apps.map((a) => ({
+      mint: a.mint,
+      cost: a.cost,
+      startPrice: BigInt(a.startPrice.toString()),
+      lastPrice: BigInt(a.lastPrice.toString()),
+      lastPriceTs: a.lastPriceTs.toNumber(),
+      endPrice: BigInt(a.endPrice.toString()),
+    })),
+    boosted: raw.boosted,
   };
 }
 
@@ -116,6 +129,10 @@ export type Table = {
   players: PublicKey[];
   names: string[];
   pot: bigint;
+  settled: boolean;
+  winners: number;
+  winnerCount: number;
+  scores: bigint[];
 };
 
 const utf8 = new TextDecoder();
@@ -130,6 +147,10 @@ export function decodeTable(address: PublicKey, data: Buffer): Table {
       utf8.decode(Uint8Array.from(bytes)).replace(/\0+$/, ""),
     ),
     pot: BigInt(raw.pot.toString()),
+    settled: raw.settled,
+    winners: raw.winners,
+    winnerCount: raw.winnerCount,
+    scores: raw.scores.map((v) => BigInt(v.toString())),
   };
 }
 
@@ -137,9 +158,10 @@ export type Entry = {
   address: PublicKey;
   table: PublicKey;
   picks: number[];
+  claimed: boolean;
 };
 
 export function decodeEntry(address: PublicKey, data: Buffer): Entry {
   const raw = coder.decode<Raw["entryAccount"]>("entryAccount", data);
-  return { address, table: raw.table, picks: raw.picks };
+  return { address, table: raw.table, picks: raw.picks, claimed: raw.claimed };
 }
