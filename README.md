@@ -14,6 +14,8 @@ Fantasy contests built around Solana tokens. Join a table, draft 3 tokens within
 
 > Devnet only. Pots use test USDC with no real value.
 
+Built for MagicBlock Solana Blitz v11 - Play the Market: Entertainment Finance
+
 ## How a round works
 
 1. **Pick a series:** Sprint (10 min to join, 10 min live), Hourly (1 hr to join, 1 hr live) or Daily (24 hr to join, 24 hr live). A new round opens the moment the previous one locks, so every series always has one round taking entries and one live.
