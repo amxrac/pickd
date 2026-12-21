@@ -93,6 +93,7 @@ export type RoundApp = {
 
 export type Round = {
   address: PublicKey;
+  series: number;
   id: bigint;
   lockTs: number;
   endTs: number;
@@ -106,6 +107,7 @@ export function decodeRound(address: PublicKey, data: Buffer): Round {
   const raw = coder.decode<Raw["roundAccount"]>("roundAccount", data);
   return {
     address,
+    series: raw.series,
     id: BigInt(raw.id.toString()),
     lockTs: raw.lockTs.toNumber(),
     endTs: raw.endTs.toNumber(),
@@ -156,6 +158,8 @@ export function decodeTable(address: PublicKey, data: Buffer): Table {
 
 export type Entry = {
   address: PublicKey;
+  round: PublicKey;
+  preset: number;
   table: PublicKey;
   picks: number[];
   claimed: boolean;
@@ -163,5 +167,36 @@ export type Entry = {
 
 export function decodeEntry(address: PublicKey, data: Buffer): Entry {
   const raw = coder.decode<Raw["entryAccount"]>("entryAccount", data);
-  return { address, table: raw.table, picks: raw.picks, claimed: raw.claimed };
+  return {
+    address,
+    round: raw.round,
+    preset: raw.preset,
+    table: raw.table,
+    picks: raw.picks,
+    claimed: raw.claimed,
+  };
+}
+
+export const ENTRY_PLAYER_OFFSET = 72;
+export type PlayerStats = {
+  league: number;
+  played: number;
+  wins: number;
+  totalWon: bigint;
+};
+
+export const playerStatsPda = (player: PublicKey, league: number) =>
+  pda([Buffer.from("stats"), player.toBuffer(), Buffer.from([league])]);
+
+export function decodePlayerStats(data: Buffer): PlayerStats {
+  const raw = coder.decode<Raw["playerStatsAccount"]>(
+    "playerStatsAccount",
+    data,
+  );
+  return {
+    league: raw.league,
+    played: raw.played,
+    wins: raw.wins,
+    totalWon: BigInt(raw.totalWon.toString()),
+  };
 }

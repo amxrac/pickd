@@ -20,11 +20,9 @@ export function Header() {
         </Link>
         <nav className={s.nav} aria-label="Main">
           <SectionLink to="/" section="lobby" end>
-            <Icon name="home" large />
             Lobby
           </SectionLink>
           <SectionLink to="/entries" section="entries">
-            <Icon name="ticket" large />
             <span aria-hidden="true">Entries</span>
             <span className="sr-only">My entries</span>
           </SectionLink>
