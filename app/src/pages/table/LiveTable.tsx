@@ -24,6 +24,18 @@ import {
 } from "./useTable"
 import { buildView, type View } from "./view"
 import s from "./LiveTable.module.css"
+import type { Origin } from "./useTable"
+
+function backLink(from: Origin, seriesKey: string): { to: string; label: string } {
+  switch (from) {
+    case "entries":
+      return { to: "/entries", label: "My entries" }
+    case "notifications":
+      return { to: "/notifications", label: "Notifications" }
+    case "lobby":
+      return { to: `/?series=${seriesKey}`, label: "Lobby" }
+  }
+}
 
 export function LiveTable() {
   const [params] = useSearchParams()
@@ -53,12 +65,7 @@ function TableScreen({ params }: { params: TableParams }) {
   }, [error])
 
   const series = SERIES[params.series]
-  const back =
-    params.from === 'entries'
-      ? { to: '/entries', label: 'My entries' }
-      : params.from === 'notifications'
-        ? { to: '/notifications', label: 'Notifications' }
-        : { to: `/?series=${series.key}`, label: 'Lobby' };
+  const back = backLink(params.from, series.key)
 
   let body
   if (roundQuery.isPending || tableQuery.isPending) body = <TableSkeleton />

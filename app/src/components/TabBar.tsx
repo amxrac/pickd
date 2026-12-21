@@ -24,11 +24,11 @@ export function TabBar() {
         <span aria-hidden="true">Leaders</span>
         <span className="sr-only">Leaderboard</span>
       </NavLink>
-      <NavLink to="/notifications" aria-label={notificationsLabel(unread)}>
+      <SectionLink to="/notifications" section="notifications" aria-label={notificationsLabel(unread)}>
         <Icon name="bell" large />
         <span aria-hidden="true">Alerts</span>
         <UnreadCount unread={unread} />
-      </NavLink>
+      </SectionLink>
     </nav>
   )
 }

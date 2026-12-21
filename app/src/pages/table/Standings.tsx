@@ -23,7 +23,7 @@ export function Standings({ view }: { view: View }) {
         ))}
         {Array.from({ length: openSeats }, (_, i) => (
           <div key={`open-${i}`} className={s.openSeat}>
-            <Icon name="ticket" />
+            <Icon name="seat" />
             Open seat
           </div>
         ))}

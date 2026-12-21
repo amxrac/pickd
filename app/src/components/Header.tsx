@@ -30,10 +30,14 @@ export function Header() {
           <NavLink to="/how">How it works</NavLink>
         </nav>
         <div className={s.right}>
-          <NavLink className={`icon-btn ${s.hideSm}`} to="/notifications" aria-label={notificationsLabel(unread)}>
+          <SectionLink
+            className={`icon-btn ${s.hideSm}`}
+            to="/notifications"
+            section="notifications"
+            aria-label={notificationsLabel(unread)}>
             <Icon name="bell" large />
             <UnreadCount unread={unread} />
-          </NavLink>
+          </SectionLink>
           <button className={`icon-btn ${s.hideSm}`} onClick={toggle} aria-label={`Switch to ${nextTheme} theme`}>
             <Icon name={theme === 'dark' ? 'sun' : 'moon'} large />
           </button>

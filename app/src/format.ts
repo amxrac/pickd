@@ -30,10 +30,11 @@ export function spokenDuration(secs: number): string {
   const s = Math.max(0, Math.floor(secs));
   const h = Math.floor(s / 3_600);
   const m = Math.floor((s % 3_600) / 60);
+  const unit = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
   const parts = [
-    h && `${h} hours`,
-    m && `${m} minutes`,
-    !h && s % 60 && `${s % 60} seconds`,
+    h && unit(h, "hour"),
+    m && unit(m, "minute"),
+    !h && s % 60 && unit(s % 60, "second"),
   ].filter(Boolean);
   return parts.join(" ") || "0 seconds";
 }
@@ -47,3 +48,8 @@ export function localTime(unixSecs: number): string {
 
 export const tableLabel = (index: number) =>
   index > 0 ? `Table ${index + 1} · ` : "";
+
+export function shortDuration(secs: number): string {
+  if (secs >= 3_600) return `${secs / 3_600} h`;
+  return `${secs / 60} min`;
+}

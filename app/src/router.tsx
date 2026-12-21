@@ -8,6 +8,7 @@ import { LiveTable } from './pages/table/LiveTable'
 import { Entries } from './pages/entries/Entries'
 import { Leaderboard } from './pages/leaderboard/Leaderboard'
 import { Notifications } from './pages/notifications/Notifications'
+import { How } from './pages/how/How'
 
 export const router = createBrowserRouter([
   {
@@ -22,6 +23,7 @@ export const router = createBrowserRouter([
           { path: 'leaderboard', element: <Leaderboard /> },
           { path: 'entries', element: <Entries /> },
           { path: 'notifications', element: <Notifications /> },
+          { path: 'how', element: <How /> },
           { path: '*', element: <NotFound /> },
         ],
       },
