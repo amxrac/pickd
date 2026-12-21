@@ -62,6 +62,7 @@ export type LeagueKey = (typeof LEAGUES)[number]["key"];
 
 export const SEATS = 5;
 export const MIN_PLAYERS = 2;
+export const MIN_RANKED_TABLES = 5;
 export const PICKS_PER_ENTRY = 3;
 export const BUDGET = 50;
 export const NAME_MAX_BYTES = 32;

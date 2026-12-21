@@ -177,8 +177,10 @@ export function decodeEntry(address: PublicKey, data: Buffer): Entry {
   };
 }
 
+export const PLAYER_STATS_LEAGUE_OFFSET = 40;
 export const ENTRY_PLAYER_OFFSET = 72;
 export type PlayerStats = {
+  player: PublicKey;
   league: number;
   played: number;
   wins: number;
@@ -194,6 +196,7 @@ export function decodePlayerStats(data: Buffer): PlayerStats {
     data,
   );
   return {
+    player: raw.player,
     league: raw.league,
     played: raw.played,
     wins: raw.wins,

@@ -1,5 +1,5 @@
-import type { CSSProperties } from "react"
-import { Link } from "react-router"
+import type { CSSProperties, MouseEvent } from "react"
+import { Link, useNavigate } from "react-router"
 import { Icon } from "../../components/Icon"
 import { Usdc } from "../../components/Usdc"
 import { LEAGUES, SERIES } from "../../constants"
@@ -21,16 +21,25 @@ type Props = {
 }
 
 export function EntryRow({ item, now, move, flash, payoutSig, busy, onPayout }: Props) {
+  const navigate = useNavigate()
   const league = LEAGUES[item.league]
   const series = SERIES[item.series]
   const tablePath = `/table?series=${series.key}&round=${item.round.id}&league=${league.key}&index=${item.tableIndex}&from=entries`
   const owed = (item.status === "won" || item.status === "refund") && !item.paid
   const played = item.status !== "refund" && item.status !== "refunded"
   const score = played ? item.me.score : null
-  const label = `${league.name} table ${item.tableIndex + 1}, ${series.name} round ${item.round.id}`
+
+  const onRowClick = (e: MouseEvent) => {
+    if ((e.target as HTMLElement).closest("a, button")) return
+    navigate(tablePath)
+  }
 
   return (
-    <div className={`${s.row} ${owed ? s.attn : ""} ${flash ? s.flash : ""}`} role="row">
+    <div
+      className={`${s.row} ${s.clickable} ${owed ? s.attn : ""} ${flash ? s.flash : ""}`}
+      role="row"
+      onClick={onRowClick}
+    >
       <Link className={s.entry} to={tablePath} role="cell">
         <span className={s.entryTop}>
           <span className={s.series}>{series.name}</span>
@@ -86,9 +95,6 @@ export function EntryRow({ item, now, move, flash, payoutSig, busy, onPayout }: 
 
       <div className={s.actions} role="cell">
         <Action item={item} now={now} payoutSig={payoutSig} busy={busy} onPayout={onPayout} />
-        <Link className={s.chev} to={tablePath} aria-label={`Open ${label}`}>
-          <Icon name="chev" large />
-        </Link>
       </div>
     </div>
   )
