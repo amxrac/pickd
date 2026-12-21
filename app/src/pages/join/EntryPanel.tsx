@@ -117,7 +117,7 @@ export function EntryPanel(p: Props) {
         />
         <div className={s.help} id="name-help">
           <span>
-            {p.mine ? "Set when you joined." : "Shown to the other 4 players. Leave blank to show your short address."}
+            {p.mine ? "Names can't be changed after joining." : "Shown to the other 4 players. Leave blank to show your short address."}
           </span>
           {!p.mine && (
             <span className={`num ${s.count} ${nameBytes >= NAME_MAX_BYTES - 4 ? s.near : ""}`}>

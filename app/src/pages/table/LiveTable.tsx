@@ -255,8 +255,10 @@ function Strips({ view, params }: { view: View; params: TableParams }) {
 
   if (playing) {
     if (view.boost) {
+      const pickedHere = view.rows.some((r) => r.picks.some((p) => p.index === view.boost!.index))
       let tail = "scores ×2 if it ends the round up."
-      if (view.endPrices) tail = view.boost.scoreBps > 0n ? "ended up, so its change counted twice." : "ended down, so it counted once."
+      if (!pickedHere) tail = "is this round’s boosted app. Nobody at this table picked it."
+      else if (view.endPrices) tail = view.boost.scoreBps > 0n ? "ended up, so its change counted twice." : "ended down, so it counted once."
       strips.push(
         <div key="boost" className={`${s.boost} ${s.boostOn} ${revealed ? s.reveal : ""}`}>
           <span className={s.chip}>

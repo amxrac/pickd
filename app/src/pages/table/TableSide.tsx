@@ -15,7 +15,7 @@ export function TableSide({ view, series, league }: { view: View; series: number
     <aside className={s.side} aria-label="Table and prices">
       <div className={`card ${s.tableCard}`}>
         <SeatRing view={view} tierVar={LEAGUES[league].tierVar} ranked={ranked} />
-        <p className={s.cap}>{ranked ? "Seat numbers show rank. Yours is violet." : "Seats fill as players join."}</p>
+        <p className={s.cap}>{ranked ? "Numbers show each player's rank. Your seat is highlighted." : "Seats fill as players join."}</p>
       </div>
 
       <div className={`card ${s.prices}`}>

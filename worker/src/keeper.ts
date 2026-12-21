@@ -158,6 +158,29 @@ export async function tick(env: Env): Promise<KeeperResult> {
 		}
 	};
 
+	const startOnEr = async (series: number, id: bigint, roundAddr: Address, label: string, feeds: Address[]) => {
+		const start = await getStartRoundInstructionAsync({
+			payer: keeper,
+			roundAccount: roundAddr,
+			oracleQueue: ER_VRF_QUEUE,
+			programIdentity: await programIdentityPda(),
+			series,
+			id,
+		});
+		const ticks = await getScheduleTicksInstructionAsync({
+			magicProgram: MAGIC_PROGRAM,
+			payer: keeper,
+			roundAccount: roundAddr,
+			program: PROGRAM_ID,
+			series,
+			id,
+		});
+		await send(`start+ticks ${label}`, [withRemaining(start, feeds), withRemaining(ticks, feeds)], er, {
+			skipPreflight: true,
+			confirm: true,
+		});
+	};
+
 	const payoutRound = async (
 		series: number,
 		label: string,
@@ -165,6 +188,7 @@ export async function tick(env: Env): Promise<KeeperResult> {
 		roundAddr: Address,
 		status: RoundStatus,
 		smallTablesOnly: boolean,
+		settleThenPay = false,
 	) => {
 		const tables = (await roundTables(rpc, roundAddr)).filter((t) => !smallTablesOnly || t.data.players.length < MIN_PLAYERS);
 		if (tables.length === 0) return;
@@ -176,6 +200,7 @@ export async function tick(env: Env): Promise<KeeperResult> {
 		const entryOf = (table: Address, player: Address) => entries.get(`${table}:${player}`);
 
 		const payouts: { ix: Instruction; event: Omit<KeeperEvent, 'sig'> }[] = [];
+		let settledAny = false;
 
 		for (const t of tables) {
 			const players = t.data.players;
@@ -212,8 +237,14 @@ export async function tick(env: Env): Promise<KeeperResult> {
 						preset: t.data.preset,
 						tableIndex: t.data.index,
 					});
-					const sig = await send(`settle ${label} L${t.data.preset} T${t.data.index}`, [withRemaining(settle, entryAddrs as Address[])]);
+					const sig = await send(
+						`settle ${label} L${t.data.preset} T${t.data.index}`,
+						[withRemaining(settle, entryAddrs as Address[])],
+						rpc,
+						{ confirm: settleThenPay },
+					);
 					if (sig) {
+						settledAny = true;
 						for (const wallet of players) {
 							result.events.push({ type: 'results', wallet, series, roundId: id, table: t.addr, sig });
 						}
@@ -241,6 +272,10 @@ export async function tick(env: Env): Promise<KeeperResult> {
 			);
 			if (sig) for (const p of batch) result.events.push({ ...p.event, sig });
 		}
+
+		if (settleThenPay && settledAny && !capped()) {
+			await payoutRound(series, label, id, roundAddr, status, smallTablesOnly, false);
+		}
 	};
 
 	const processRound = async (series: number, name: string, id: bigint) => {
@@ -257,26 +292,7 @@ export async function tick(env: Env): Promise<KeeperResult> {
 
 			if (live.data.status === RoundStatus.Delegated) {
 				if (now < graceEnd) {
-					const start = await getStartRoundInstructionAsync({
-						payer: keeper,
-						roundAccount: roundAddr,
-						oracleQueue: ER_VRF_QUEUE,
-						programIdentity: await programIdentityPda(),
-						series,
-						id,
-					});
-					const ticks = await getScheduleTicksInstructionAsync({
-						magicProgram: MAGIC_PROGRAM,
-						payer: keeper,
-						roundAccount: roundAddr,
-						program: PROGRAM_ID,
-						series,
-						id,
-					});
-					await send(`start+ticks ${label}`, [withRemaining(start, feeds), withRemaining(ticks, feeds)], er, {
-						skipPreflight: true,
-						confirm: true,
-					});
+					await startOnEr(series, id, roundAddr, label, feeds);
 				} else {
 					await send(
 						`abort_delegated ${label}`,
@@ -287,23 +303,32 @@ export async function tick(env: Env): Promise<KeeperResult> {
 				}
 			} else if (live.data.status === RoundStatus.Live) {
 				if (now >= live.data.endTs) {
-					await send(`end ${label}`, [await getEndRoundInstructionAsync({ payer: keeper, roundAccount: roundAddr, series, id })], er, {
-						skipPreflight: true,
-						confirm: true,
-					});
-				} else {
-					const lastTs = live.data.apps.reduce((m, a) => (a.lastPriceTs > m ? a.lastPriceTs : m), 0n);
-					if (now - lastTs > TICK_STALE_SECS && now - live.data.startedTs > 60n) {
-						const ticks = await getScheduleTicksInstructionAsync({
-							magicProgram: MAGIC_PROGRAM,
-							payer: keeper,
-							roundAccount: roundAddr,
-							program: PROGRAM_ID,
-							series,
-							id,
-						});
-						await send(`ticks ${label}`, [withRemaining(ticks, feeds)], er, { skipPreflight: true, confirm: true });
+					const ended = await send(
+						`end ${label}`,
+						[await getEndRoundInstructionAsync({ payer: keeper, roundAccount: roundAddr, series, id })],
+						er,
+						{ skipPreflight: true, confirm: true },
+					);
+					if (ended && !capped()) {
+						await sleep(DELEGATION_SETTLE_MS);
+						const back = await fetchRound(rpc, roundAddr);
+						if (back && back.owner === PROGRAM_ID && back.data.status === RoundStatus.Ended) {
+							await payoutRound(series, label, id, roundAddr, RoundStatus.Ended, false, true);
+						}
 					}
+					return;
+				}
+				const lastTs = live.data.apps.reduce((m, a) => (a.lastPriceTs > m ? a.lastPriceTs : m), 0n);
+				if (now - lastTs > TICK_STALE_SECS && now - live.data.startedTs > 60n) {
+					const ticks = await getScheduleTicksInstructionAsync({
+						magicProgram: MAGIC_PROGRAM,
+						payer: keeper,
+						roundAccount: roundAddr,
+						program: PROGRAM_ID,
+						series,
+						id,
+					});
+					await send(`ticks ${label}`, [withRemaining(ticks, feeds)], er, { skipPreflight: true, confirm: true });
 				}
 			}
 
@@ -328,27 +353,13 @@ export async function tick(env: Env): Promise<KeeperResult> {
 					await sleep(DELEGATION_SETTLE_MS);
 					const live = await fetchRound(er, roundAddr);
 					if (live && live.data.status === RoundStatus.Delegated) {
-						const feeds = live.data.apps.map((a) => a.feed);
-						const start = await getStartRoundInstructionAsync({
-							payer: keeper,
-							roundAccount: roundAddr,
-							oracleQueue: ER_VRF_QUEUE,
-							programIdentity: await programIdentityPda(),
+						await startOnEr(
 							series,
 							id,
-						});
-						const ticks = await getScheduleTicksInstructionAsync({
-							magicProgram: MAGIC_PROGRAM,
-							payer: keeper,
-							roundAccount: roundAddr,
-							program: PROGRAM_ID,
-							series,
-							id,
-						});
-						await send(`start+ticks ${label}`, [withRemaining(start, feeds), withRemaining(ticks, feeds)], er, {
-							skipPreflight: true,
-							confirm: true,
-						});
+							roundAddr,
+							label,
+							live.data.apps.map((a) => a.feed),
+						);
 					}
 				}
 			} else {
@@ -391,9 +402,9 @@ export async function tick(env: Env): Promise<KeeperResult> {
 						);
 					}
 					const sig = await send(`lock ${name} #${current}${openAllowed ? ` + open #${next}` : ''}`, ixs);
-					if (sig || dryRun || capped()) continue;
-
-					if (openAllowed && (await send(`lock ${name} #${current}`, [lockIx]))) continue;
+					if (!sig && !dryRun && !capped() && openAllowed) {
+						await send(`lock ${name} #${current}`, [lockIx]);
+					}
 				}
 			}
 
