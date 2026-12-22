@@ -51,9 +51,11 @@ const MIN_PLAYERS = 2;
 const ROUND_WINDOW = 2n;
 const TICK_STALE_SECS = 30n;
 const PAYOUTS_PER_TX = 3;
-const MAX_SENDS = 6;
+const MAX_SENDS = 8;
 const SEND_GAP_MS = 1100;
-const DELEGATION_SETTLE_MS = 4_000;
+const DELEGATION_SETTLE_MS = 3_000;
+const ER_PICKUP_TRIES = 4;
+const CLOCK_SKEW_WAIT_MS = 2_000;
 
 const TABLE_DISC = getBase58Decoder().decode(getTableAccountDiscriminatorBytes()) as Base58EncodedBytes;
 const ENTRY_DISC = getBase58Decoder().decode(getEntryAccountDiscriminatorBytes()) as Base58EncodedBytes;
@@ -350,16 +352,19 @@ export async function tick(env: Env): Promise<KeeperResult> {
 					{ confirm: true },
 				);
 				if (sig && !capped()) {
-					await sleep(DELEGATION_SETTLE_MS);
-					const live = await fetchRound(er, roundAddr);
-					if (live && live.data.status === RoundStatus.Delegated) {
-						await startOnEr(
-							series,
-							id,
-							roundAddr,
-							label,
-							live.data.apps.map((a) => a.feed),
-						);
+					for (let attempt = 0; attempt < ER_PICKUP_TRIES; attempt++) {
+						await sleep(DELEGATION_SETTLE_MS);
+						const live = await fetchRound(er, roundAddr);
+						if (live && live.data.status === RoundStatus.Delegated) {
+							await startOnEr(
+								series,
+								id,
+								roundAddr,
+								label,
+								live.data.apps.map((a) => a.feed),
+							);
+							break;
+						}
 					}
 				}
 			} else {
@@ -389,21 +394,36 @@ export async function tick(env: Env): Promise<KeeperResult> {
 						series,
 						id: current,
 					});
-					const ixs: Instruction[] = [lockIx];
-					if (openAllowed) {
-						ixs.push(
-							await getOpenRoundInstructionAsync({
-								payer: keeper,
-								pickdAccount: pickdAddr,
-								roundAccount: await roundPda(series, next),
-								series,
-								id: next,
-							}),
-						);
+					const openIx = await getOpenRoundInstructionAsync({
+						payer: keeper,
+						pickdAccount: pickdAddr,
+						roundAccount: await roundPda(series, next),
+						series,
+						id: next,
+					});
+
+					const sig = await send(
+						`lock ${name} #${current}${openAllowed ? ` + open #${next}` : ''}`,
+						openAllowed ? [lockIx, openIx] : [lockIx],
+						rpc,
+						{ confirm: true },
+					);
+					let locked = Boolean(sig);
+
+					if (!sig && !dryRun && !capped()) {
+						await sleep(CLOCK_SKEW_WAIT_MS);
+						locked = Boolean(await send(`lock ${name} #${current}`, [lockIx], rpc, { confirm: true }));
+						if (locked && openAllowed) await send(`open ${name} #${next}`, [openIx], rpc, { confirm: true });
 					}
-					const sig = await send(`lock ${name} #${current}${openAllowed ? ` + open #${next}` : ''}`, ixs);
-					if (!sig && !dryRun && !capped() && openAllowed) {
-						await send(`lock ${name} #${current}`, [lockIx]);
+
+					if (locked && !dryRun && !capped()) {
+						try {
+							await processRound(series, name, current);
+						} catch (err) {
+							const msg = `${name} #${current}: ${(err as Error).message}`;
+							console.log(`keeper: ${msg}`);
+							result.errors.push(msg);
+						}
 					}
 				}
 			}

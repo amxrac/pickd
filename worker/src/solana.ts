@@ -159,11 +159,13 @@ export function withRemaining<T extends Instruction>(ix: T, addrs: Address[]): I
 	};
 }
 
+const printable = (value: unknown) => JSON.stringify(value, (_, v) => (typeof v === 'bigint' ? v.toString() : v));
+
 export async function confirmSig(rpc: Rpc, sig: Signature, tries = 10, intervalMs = 500): Promise<string> {
 	for (let i = 0; i < tries; i++) {
 		const { value } = await rpc.getSignatureStatuses([sig]).send();
 		const st = value[0];
-		if (st?.err) return `failed: ${JSON.stringify(st.err)}`;
+		if (st?.err) return `failed: ${printable(st.err)}`;
 		if (st?.confirmationStatus === 'confirmed' || st?.confirmationStatus === 'finalized') return 'confirmed';
 		await sleep(intervalMs);
 	}
